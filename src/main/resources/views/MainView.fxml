@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+
+<!--
+  The main window. Each area is its own view with its own controller, pulled in with fx:include:
+    SidebarView    → SidebarController
+    SongListView   → SongListController
+    BrowseView     → BrowseController
+    PlayerBarView  → PlayerBarController
+  MainController injects those controllers (fx:id + "Controller") and connects them.
+
+  The root is a StackPane so the search popup can be shown on top of the app layout.
+-->
+<StackPane fx:id="root" stylesheets="@../css/theme.css"
+           prefWidth="1280.0" prefHeight="800.0"
+           xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="easvprojects.mytunes.gui.controller.MainController">
+
+    <BorderPane fx:id="appLayout" styleClass="app">
+
+        <left>
+            <fx:include fx:id="sidebar" source="SidebarView.fxml"/>
+        </left>
+
+        <center>
+            <BorderPane>
+                <top>
+                    <!-- The search bar is centred: it grows up to maxWidth, the rest is split evenly -->
+                    <HBox styleClass="top-bar" alignment="CENTER">
+                        <!-- Looks like a search field, but opens the search popup -->
+                        <HBox fx:id="searchTrigger" styleClass="search-box" HBox.hgrow="ALWAYS" maxWidth="640.0"
+                              onMouseClicked="#onOpenSearch">
+                            <Region styleClass="icon,icon-search"/>
+                            <Label styleClass="search-placeholder" text="Search for songs, artists, albums…"
+                                   HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Label styleClass="kbd" text="Ctrl K">
+                                <HBox.margin><Insets right="8.0"/></HBox.margin>
+                            </Label>
+                        </HBox>
+                    </HBox>
+                </top>
+
+                <center>
+                    <!-- Two pages on top of each other; MainController shows one at a time -->
+                    <StackPane>
+                        <fx:include fx:id="songList" source="SongListView.fxml"/>
+                        <fx:include fx:id="browse" source="BrowseView.fxml"/>
+                    </StackPane>
+                </center>
+            </BorderPane>
+        </center>
+
+        <bottom>
+            <fx:include fx:id="playerBar" source="PlayerBarView.fxml"/>
+        </bottom>
+    </BorderPane>
+</StackPane>
