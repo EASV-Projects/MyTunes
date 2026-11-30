@@ -17,13 +17,14 @@ final class Validation {
 
     /**
      * Check that {@code text} does exceed the provided length.
-     * @param text the text to check
-     * @param field what the text is, used in the error message (e.g. "Song title")
+     *
+     * @param text      the text to check
+     * @param field     what the text is, used in the error message (e.g. "Song title")
      * @param maxLength the length to check
      */
     static String checkLength(String text, String field, int maxLength) {
         if (text.length() > maxLength) {
-            throw new IllegalArgumentException(field + " must not exceed "+maxLength+" characters.");
+            throw new IllegalArgumentException(field + " must not exceed " + maxLength + " characters.");
         }
         return text;
     }
@@ -41,7 +42,9 @@ final class Validation {
         return text.trim();
     }
 
-    /** Checks that {@code value} is not null and returns it. */
+    /**
+     * Checks that {@code value} is not null and returns it.
+     */
     static <T> T requireNonNull(T value, String field) {
         if (value == null) {
             throw new IllegalArgumentException(field + " must not be null.");
@@ -49,8 +52,10 @@ final class Validation {
         return value;
     }
 
-    /** Checks that {@code position} points at an entry on a playlist with {@code size} entries. */
-     static void requireValidPosition(int position, int size) {
+    /**
+     * Checks that {@code position} points at an entry on a playlist with {@code size} entries.
+     */
+    static void requireValidPosition(int position, int size) {
         if (position < 0 || position >= size) {
             throw new IllegalArgumentException(
                     "Position " + position + " is not on the playlist (it has " + size + " songs).");
