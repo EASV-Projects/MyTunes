@@ -22,6 +22,10 @@ public class NameDialog extends FormDialog {
         setForm(new VBox(6, formLabel("Name"), fieldLabel));
         onSave(() -> save(saveAction, fieldLabel.getText()));
 
-        Platform.runLater(fieldLabel::requestFocus);
+
+        Platform.runLater(() -> {
+            fieldLabel.requestFocus();
+            fieldLabel.selectAll();
+        });
     }
 }
