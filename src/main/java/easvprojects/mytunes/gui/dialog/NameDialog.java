@@ -8,20 +8,20 @@ import javafx.stage.Window;
 
 public class NameDialog extends FormDialog {
 
-    private final TextField nameField = new TextField();
+    TextField fieldLabel = new TextField();
 
 
     public NameDialog(Window owner, String header, String saveText, String initialName, SaveAction<String> saveAction) {
         super(owner, header, saveText);
 
-        nameField.setPromptText("Name");
+        fieldLabel.setPromptText("Name");
         if (initialName != null) {
-            nameField.setText(initialName);
+            fieldLabel.setText(initialName);
         }
 
-        setForm(new VBox(6, formLabel("Name"), nameField));
-        onSave(() -> save(saveAction, nameField.getText()));
+        setForm(new VBox(6, formLabel("Name"), fieldLabel));
+        onSave(() -> save(saveAction, fieldLabel.getText()));
 
-        Platform.runLater(nameField::requestFocus);
+        Platform.runLater(fieldLabel::requestFocus);
     }
 }
