@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.Tooltip?>
+<HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <HBox prefHeight="100.0" prefWidth="200.0">
+         <children>
+            <StackPane prefHeight="46.0" prefWidth="46.0" fx:id="coverArt" minWidth="46" maxWidth="46" minHeight="46" maxHeight="46"  />
+            <VBox prefHeight="200.0" prefWidth="100.0" spacing="2.0" alignment="CENTER_LEFT">
+               <children>
+                  <Label fx:id="nowPlayingTitle" styleClass="player-title" text="Nothing playing" maxWidth="180"/>
+                  <Label fx:id="nowPlayingArtist" styleClass="player-title" text="Double-click a song to start" maxWidth="180" />
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+      <HBox alignment="CENTER" spacing="10.0">
+            <Button fx:id="previousButton" styleClass="transport-button" onAction="#onPrevious" >
+               <Region styleClass="icon, icon-previous"/>
+               <Tooltip text="Previous"/>
+            </Button>
+
+            <Button fx:id="playPauseButton" styleClass="play-button" onAction="onPlayPause">
+               <Region fx:id="playPauseIcon" styleClass="icon, icon-play"/>
+               </Button>
+            <Button fx:id="nextButton" styleClass="transport-button" onAction="onNext">
+               <Region styleClass="icon, icon-previous"/>
+               <Tooltip text="Next"/>
+            </Button>
+         </children>
+      </HBox>
+      <HBox prefHeight="100.0" prefWidth="200.0">
+         <children>
+            <Label text="Label" />
+            <Slider />
+            <Label text="Label" />
+         </children>
+      </HBox>
+      <HBox prefHeight="100.0" prefWidth="200.0">
+         <children>
+            <ToggleButton mnemonicParsing="false" text="ToggleButton" />
+            <ToggleButton mnemonicParsing="false" text="ToggleButton" />
+            <ToggleButton mnemonicParsing="false" text="ToggleButton" />
+            <Slider />
+         </children>
+      </HBox>
+   </children>
+</HBox>
