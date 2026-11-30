@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Song list page: all songs, search results, an artist / album / genre, or a playlist -->
+<VBox fx:id="root" styleClass="page"
+      fx:controller="easvprojects.mytunes.gui.controller.SongListController"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+
+    <StackPane fx:id="heroPane" styleClass="hero,hero-0">
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="6.0" alignment="BOTTOM_LEFT" HBox.hgrow="ALWAYS">
+                <Label fx:id="heroKicker" styleClass="hero-kicker" text="YOUR LIBRARY"/>
+                <Label fx:id="heroTitle" styleClass="hero-title" text="All songs"/>
+                <Label fx:id="heroSubtitle" styleClass="hero-subtitle"/>
+                <HBox spacing="10.0">
+                    <VBox.margin><Insets top="10.0"/></VBox.margin>
+                    <Button fx:id="heroPlayButton" styleClass="accent-button" text="Play" onAction="#onPlayAll">
+                        <graphic><Region styleClass="icon,icon-small,icon-play"/></graphic>
+                    </Button>
+                    <!-- Only shown on the "All songs" page -->
+                    <Button fx:id="addSongButton" styleClass="ghost-button" text="Add song" onAction="#onAddSong">
+                        <graphic><Region styleClass="icon,icon-small,icon-add"/></graphic>
+                    </Button>
+                    <Button fx:id="heroEditButton" styleClass="ghost-button" text="Edit" onAction="#onEditSubject">
+                        <graphic><Region styleClass="icon,icon-small,icon-edit"/></graphic>
+                    </Button>
+                    <Button fx:id="heroDeleteButton" styleClass="ghost-button" text="Delete" onAction="#onDeleteSubject">
+                        <graphic><Region styleClass="icon,icon-small,icon-delete"/></graphic>
+                    </Button>
+                </HBox>
+            </VBox>
+            <Region fx:id="heroIcon" styleClass="icon,icon-large,icon-music"/>
+        </HBox>
+    </StackPane>
+
+    <HBox alignment="BOTTOM_LEFT" spacing="12.0">
+        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+            <Label fx:id="songListHeading" styleClass="section-heading" text="Tracks"/>
+            <Label fx:id="songListCaption" styleClass="section-caption"/>
+        </VBox>
+        <HBox fx:id="playlistToolbar" styleClass="table-toolbar">
+            <Button fx:id="moveUpButton" styleClass="flat-button" text="Move up" onAction="#onMoveUp">
+                <graphic><Region styleClass="icon,icon-small,icon-up"/></graphic>
+            </Button>
+            <Button fx:id="moveDownButton" styleClass="flat-button" text="Move down" onAction="#onMoveDown">
+                <graphic><Region styleClass="icon,icon-small,icon-down"/></graphic>
+            </Button>
+            <Button fx:id="removeFromPlaylistButton" styleClass="flat-button" text="Remove"
+                    onAction="#onRemoveFromPlaylist">
+                <graphic><Region styleClass="icon,icon-small,icon-remove"/></graphic>
+            </Button>
+        </HBox>
+    </HBox>
+
+    <TableView fx:id="songTable" styleClass="song-table" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colIndex" text="#" styleClass="index-cell" sortable="false"/>
+            <TableColumn fx:id="colTitle" text="TITLE" styleClass="title-cell" prefWidth="260.0"/>
+            <TableColumn fx:id="colArtist" text="ARTIST" prefWidth="170.0"/>
+            <TableColumn fx:id="colAlbum" text="ALBUM" prefWidth="170.0"/>
+            <TableColumn fx:id="colGenre" text="GENRE" prefWidth="140.0"/>
+            <TableColumn fx:id="colTime" text="TIME" styleClass="time-cell"/>
+        </columns>
+    </TableView>
+</VBox>

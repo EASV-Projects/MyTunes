@@ -11,6 +11,8 @@
 
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.geometry.Insets?>
 <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
    <children>
       <HBox prefHeight="100.0" prefWidth="200.0">
@@ -25,6 +27,7 @@
          </children>
       </HBox>
       <HBox alignment="CENTER" spacing="10.0">
+         <children>
             <Button fx:id="previousButton" styleClass="transport-button" onAction="#onPrevious" >
                <Region styleClass="icon, icon-previous"/>
                <Tooltip text="Previous"/>
@@ -39,20 +42,30 @@
             </Button>
          </children>
       </HBox>
-      <HBox prefHeight="100.0" prefWidth="200.0">
-         <children>
-            <Label text="Label" />
-            <Slider />
-            <Label text="Label" />
-         </children>
+      <HBox alignment="CENTER" spacing="14.0" HBox.hgrow="ALWAYS">
+         <Label fx:id="currentTimeLabel" styleClass="player-time" text="0:00" minWidth="38.0"/>
+         <StackPane HBox.hgrow="ALWAYS">
+            <ProgressBar fx:id="progressBar" styleClass="fill-bar" maxWidth="Infinity" progress="0.0"/>
+            <Slider fx:id="progressSlider" styleClass="fill-slider" max="1.0"/>
+         </StackPane>
+         <Label fx:id="totalTimeLabel" styleClass="player-time" text="0:00" minWidth="38.0"/>
       </HBox>
-      <HBox prefHeight="100.0" prefWidth="200.0">
-         <children>
-            <ToggleButton mnemonicParsing="false" text="ToggleButton" />
-            <ToggleButton mnemonicParsing="false" text="ToggleButton" />
-            <ToggleButton mnemonicParsing="false" text="ToggleButton" />
-            <Slider />
-         </children>
+      <HBox alignment="CENTER_RIGHT" spacing="6.0">
+         <ToggleButton fx:id="repeatToggle" styleClass="player-toggle">
+            <graphic><Region styleClass="icon,icon-repeat"/></graphic>
+            <tooltip><Tooltip text="Repeat song"/></tooltip>
+         </ToggleButton>
+         <ToggleButton fx:id="shuffleToggle" styleClass="player-toggle">
+            <graphic><Region styleClass="icon,icon-shuffle"/></graphic>
+            <tooltip><Tooltip text="Shuffle"/></tooltip>
+         </ToggleButton>
+         <Region styleClass="icon,icon-volume,player-volume-icon">
+            <HBox.margin><Insets left="8.0"/></HBox.margin>
+         </Region>
+         <StackPane prefWidth="96.0" maxWidth="96.0">
+            <ProgressBar fx:id="volumeBar" styleClass="fill-bar" maxWidth="Infinity" progress="0.7"/>
+            <Slider fx:id="volumeSlider" styleClass="fill-slider" max="1.0" value="0.7"/>
+         </StackPane>
       </HBox>
    </children>
 </HBox>
