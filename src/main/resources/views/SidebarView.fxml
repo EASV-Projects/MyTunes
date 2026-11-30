@@ -1,32 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
+<!-- Left sidebar: library navigation and the playlists -->
+<VBox fx:id="root" styleClass="sidebar" prefWidth="250.0" minWidth="250.0"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="easvprojects.mytunes.gui.controller.SidebarController">
 
-<?import javafx.scene.layout.Region?>
-
-<?import javafx.scene.control.ToggleGroup?>
-<VBox maxHeight="Infinity" maxWidth="Infinity" minHeight="Infinity" minWidth="Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
     <fx:define>
-        <ToggleGroup fx:id = "navGroup"/>
+        <ToggleGroup fx:id="navGroup"/>
     </fx:define>
-   <children>
-       <Label text="My Tunes" styleClass="logo">
-           <graphic>
-               <Region styleClass = "icon, icon-music" />
-           </graphic>>
-       </Label>
-      <Label text="Your library" />
-      <ToggleButton mnemonicParsing="false" text="SONGS" fx:id = "navSongs" styleClass="nav-button" toggleGroup="$navGroup" maxWidth="Infinity" onAction="#onShowSongs"/>
-      <ToggleButton mnemonicParsing="false" text="ARTISTS" fx:id = "navArtists" styleClass="nav-button" toggleGroup="$navGroup" maxWidth="Infinity" onAction="#onShowArtists"/>
-      <ToggleButton mnemonicParsing="false" text="ALBUMS" fx:id = "navAlbums" styleClass="nav-button" toggleGroup="$navGroup" maxWidth="Infinity" onAction="#onShowAlbums"/>
-      <ToggleButton mnemonicParsing="false" text="GENRES" fx:id = "navGenres" styleClass="nav-button" toggleGroup="$navGroup" maxWidth="Infinity" onAction="#onShowGenres"/>
-      <Label text="Playlists" />
-      <ListView prefHeight="200.0" prefWidth="200.0" />
-      <Button mnemonicParsing="false" text="NEW PLAYLIST" fx:id = "NewPlaylistButton" styleClass="outline-button" maxWidth="Infinity" onAction="onNewPlaylist"/>
-   </children>
+
+    <Label styleClass="logo" text="MyTunes" graphicTextGap="10.0">
+        <graphic>
+            <Region styleClass="icon,icon-music"/>
+        </graphic>
+    </Label>
+
+    <Label styleClass="section-title" text="YOUR LIBRARY"/>
+    <ToggleButton fx:id="navSongs" styleClass="nav-button" text="SONGS" toggleGroup="$navGroup"
+                  maxWidth="Infinity" onAction="#onShowSongs">
+        <graphic><Region styleClass="icon,icon-music"/></graphic>
+    </ToggleButton>
+    <ToggleButton fx:id="navArtists" styleClass="nav-button" text="ARTISTS" toggleGroup="$navGroup"
+                  maxWidth="Infinity" onAction="#onShowArtists">
+        <graphic><Region styleClass="icon,icon-artist"/></graphic>
+    </ToggleButton>
+    <ToggleButton fx:id="navAlbums" styleClass="nav-button" text="ALBUMS" toggleGroup="$navGroup"
+                  maxWidth="Infinity" onAction="#onShowAlbums">
+        <graphic><Region styleClass="icon,icon-album"/></graphic>
+    </ToggleButton>
+    <ToggleButton fx:id="navGenres" styleClass="nav-button" text="GENRES" toggleGroup="$navGroup"
+                  maxWidth="Infinity" onAction="#onShowGenres">
+        <graphic><Region styleClass="icon,icon-genre"/></graphic>
+    </ToggleButton>
+
+    <Label styleClass="section-title" text="PLAYLISTS"/>
+    <ListView fx:id="playlistList" styleClass="sidebar-list" VBox.vgrow="ALWAYS"/>
+
+    <Button fx:id="newPlaylistButton" styleClass="outline-button" text="NEW PLAYLIST"
+            maxWidth="Infinity" onAction="#onNewPlaylist">
+        <graphic><Region styleClass="icon,icon-small,icon-add"/></graphic>
+        <VBox.margin>
+            <Insets top="14.0" left="28.0" right="28.0"/>
+        </VBox.margin>
+    </Button>
 </VBox>
