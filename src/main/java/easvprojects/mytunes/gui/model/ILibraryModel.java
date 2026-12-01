@@ -46,7 +46,7 @@ public interface ILibraryModel {
      */
     int countSongsByArtist(Artist artist) throws Exception;
 
-    // ------------------------------------------------------------ songs
+    //  songs
 
     /**
      * Number of songs in a genre, for the browse tiles.
@@ -62,7 +62,7 @@ public interface ILibraryModel {
     void updateSong(Song song, String title, Artist artist, Album album, List<Genre> genres,
                     Duration length, Path filePath) throws Exception;
 
-    // ------------------------------------------------------------ artists, albums, genres
+    //  artists, albums, genres
 
     void deleteSong(Song song) throws Exception;
 
