@@ -1,4 +1,4 @@
-package easvprojects.mytunes.dal;
+package easvprojects.mytunes.util;
 
 public class DataAccessException extends Exception{
 
