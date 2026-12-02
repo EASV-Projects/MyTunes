@@ -1,5 +1,6 @@
 package easvprojects.mytunes.gui.dialog;
 
+import easvprojects.mytunes.be.Playlist;
 import javafx.application.Platform;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -15,13 +16,13 @@ import java.util.Objects;
 public class PlaylistDialog extends FormDialog {
     public record PlaylistData(String name, String description){} // Groups the playlist name and description for saving
 
-    public PlaylistDialog(Window owner, String header, String saveText, String name, String description, SaveAction<PlaylistData> saveAction){
-        super(owner, header, saveText);
+    public PlaylistDialog(Window owner, Playlist existing, SaveAction<PlaylistData>saveAction){
+        super(owner, existing == null ? "New playlist" : "Edit playlist", existing == null ? "Create" : "Save");
 
-        TextField playlistField = new TextField(Objects.requireNonNullElse(name, ""));
+        TextField playlistField = new TextField(Objects.requireNonNullElse(existing== null ? "":existing.getName(), ""));
         playlistField.setPromptText("Enter playlist name");
 
-        TextArea descriptionField = new TextArea(Objects.requireNonNullElse(description,""));
+        TextArea descriptionField = new TextArea(Objects.requireNonNullElse(existing == null ? "": existing.getDescription(),""));
         descriptionField.setPromptText("Enter playlist description");
 
         setForm(new VBox(6,
