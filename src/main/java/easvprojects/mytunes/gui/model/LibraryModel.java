@@ -24,10 +24,10 @@ import java.util.List;
  * the managers (IllegalArgumentException) are thrown on to the controller.
  */
 public class LibraryModel implements ILibraryModel {
-    private final ObservableList<Song> allSongs = FXCollections.observableArrayList();
-    private final ObservableList<Artist> allArtists = FXCollections.observableArrayList();
-    private final ObservableList<Album> allAlbums = FXCollections.observableArrayList();
-    private final ObservableList<Genre> allGenres = FXCollections.observableArrayList();
+    private final ObservableList<Song> Songs = FXCollections.observableArrayList();
+    private final ObservableList<Artist> Artists = FXCollections.observableArrayList();
+    private final ObservableList<Album> Albums = FXCollections.observableArrayList();
+    private final ObservableList<Genre> Genres = FXCollections.observableArrayList();
     private final ArtistManager artistManager;
     private final AlbumManager albumManager;
     private final GenreManager genreManager;
@@ -42,7 +42,7 @@ public class LibraryModel implements ILibraryModel {
 
     @Override
     public ObservableList<Song> getSongs() {
-        return allSongs;
+        return Songs;
     }
 
     /**
@@ -50,7 +50,7 @@ public class LibraryModel implements ILibraryModel {
      */
     @Override
     public ObservableList<Artist> getArtists() {
-        return allArtists;
+        return Artists;
     }
 
     /**
@@ -58,7 +58,7 @@ public class LibraryModel implements ILibraryModel {
      */
     @Override
     public ObservableList<Album> getAlbums() {
-        return allAlbums;
+        return Albums;
     }
 
     /**
@@ -66,7 +66,7 @@ public class LibraryModel implements ILibraryModel {
      */
     @Override
     public ObservableList<Genre> getGenres() {
-        return allGenres;
+        return Genres;
     }
 
     /**
@@ -74,9 +74,9 @@ public class LibraryModel implements ILibraryModel {
      */
     @Override
     public void loadCatalog() throws Exception {
-        allArtists.setAll(artistManager.getAllArtists());
-        allAlbums.setAll(albumManager.getAllAlbums());
-        allGenres.setAll(genreManager.getAllGenres());
+        Artists.setAll(artistManager.getAllArtists());
+        Albums.setAll(albumManager.getAllAlbums());
+        Genres.setAll(genreManager.getAllGenres());
     }
 
     /**
@@ -84,7 +84,7 @@ public class LibraryModel implements ILibraryModel {
      */
     @Override
     public void showAllSongs() throws Exception {
-        allSongs.setAll(songManager.getSongs());
+        Songs.setAll(songManager.getSongs());
     }
 
     /**
@@ -94,7 +94,7 @@ public class LibraryModel implements ILibraryModel {
      */
     @Override
     public void showSongs(List<Song> found) {
-        allSongs.setAll(found);
+        Songs.setAll(found);
     }
 
     /**
@@ -103,7 +103,7 @@ public class LibraryModel implements ILibraryModel {
      */
     @Override
     public void showSongsByArtist(Artist artist) throws Exception {
-        allSongs.setAll(songManager.getSongsByArtist(artist));
+        Songs.setAll(songManager.getSongsByArtist(artist));
     }
 
     /**
@@ -112,7 +112,7 @@ public class LibraryModel implements ILibraryModel {
      */
     @Override
     public void showSongsByAlbum(Album album) throws Exception {
-        allSongs.setAll(songManager.getSongsByAlbum(album));
+        Songs.setAll(songManager.getSongsByAlbum(album));
     }
 
     /**
@@ -121,7 +121,7 @@ public class LibraryModel implements ILibraryModel {
      */
     @Override
     public void showSongsByGenre(Genre genre) throws Exception {
-        allSongs.setAll(songManager.getSongsByGenre(genre));
+        Songs.setAll(songManager.getSongsByGenre(genre));
     }
 
     /**
@@ -154,8 +154,8 @@ public class LibraryModel implements ILibraryModel {
      * @throws Exception
      */
     @Override
-    public void createSong(String title, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath) throws Exception {
-        songManager.createSong(title,artist,album,genres,length,filePath);
+    public void createSong(String title, Artist artist, Album album, List<Genre> genres,  Duration length, Path filePath) throws Exception {
+        songManager.createSong(title, artist, album, genres, length, filePath);
         showAllSongs();
     }
 
