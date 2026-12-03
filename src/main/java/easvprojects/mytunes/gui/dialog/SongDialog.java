@@ -7,4 +7,5 @@ package easvprojects.mytunes.gui.dialog;
  */
 public class SongDialog extends FormDialog {
 
+
 }
