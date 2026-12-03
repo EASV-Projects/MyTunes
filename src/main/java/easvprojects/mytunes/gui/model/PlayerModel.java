@@ -16,7 +16,7 @@ import java.util.function.Consumer;
  * <p>
  * The player bar binds to the properties here; it never touches MediaPlayer itself.
  */
-public class PlayerModel extends IPlayerModel{
+public class PlayerModel implements IPlayerModel{
 
     /**
      * @return
