@@ -4,7 +4,7 @@ import easvprojects.mytunes.dal.IDBConnector;
 
 import easvprojects.mytunes.be.Genre;
 import easvprojects.mytunes.dal.IGenreDAO;
-import easvprojects.mytunes.dal.DataAccessException;
+import easvprojects.mytunes.util.DataAccessException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

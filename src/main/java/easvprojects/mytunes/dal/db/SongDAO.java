@@ -1,5 +1,5 @@
 package easvprojects.mytunes.dal.db;
-import easvprojects.mytunes.dal.DataAccessException;
+import easvprojects.mytunes.util.DataAccessException;
 
 import easvprojects.mytunes.dal.IDBConnector;
 
