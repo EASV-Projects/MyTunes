@@ -42,7 +42,7 @@ public class SidebarController extends BaseController {
 
     public void initialize(){
         playlistList.setItems(playlistModel.getPlaylists());
-        run("Could not load playlists", () -> playlistModel.loadPlaylist());
+        run("Could not load playlists", () -> playlistModel.loadPlaylists());
     }
 
     @Override
