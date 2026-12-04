@@ -13,34 +13,34 @@ import javafx.util.Callback;
  * controllers get their models the same way as MainController.
  */
 public class ControllerFactory implements Callback<Class<?>, Object> {
-    private final LibraryModel libraryModel;
-    private final PlayerModel playerModel;
-    private final PlaylistModel playlistModel;
-    private final SearchModel searchModel;
+    private final LibraryModel library;
+    private final PlayerModel player;
+    private final PlaylistModel playlists;
+    private final SearchModel search;
 
-    public ControllerFactory(LibraryModel libraryModel, PlayerModel playerModel, PlaylistModel playlistModel, SearchModel searchModel ){
-        this.libraryModel = libraryModel;
-        this.playerModel = playerModel;
-        this.playlistModel = playlistModel;
-        this.searchModel = searchModel;
+    public ControllerFactory(LibraryModel library, PlayerModel player, PlaylistModel playlist, SearchModel search ){
+        this.library = library;
+        this.player = player;
+        this.playlist = playlist;
+        this.search = search;
     }
 
     @Override
     public Object call(Class<?> controllerClass) {
         if(controllerClass == SongListController.class) {
-            return new SongListController(libraryModel, playerModel, playlistModel);
+            return new SongListController(library, playlist, player);
         }
         if(controllerClass == PlayerBarController.class){
-            return new PlayerBarController(playerModel);
+            return new PlayerBarController(player);
         }
         if(controllerClass == SidebarController.class){
-            return new SidebarController(playlistModel);
+            return new SidebarController(playlist);
         }
         if(controllerClass == BrowseController.class){
-            return new BrowseController(libraryModel);
+            return new BrowseController(library);
         }
         if(controllerClass == MainController.class){
-            return new MainController(searchModel); // Do we need any other models here?
+            return new MainController(library, playlists, search, player);
         }
         throw new IllegalArgumentException("Unknown controller: " + controllerClass.getName());
     }
