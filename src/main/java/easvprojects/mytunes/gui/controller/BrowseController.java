@@ -1,5 +1,9 @@
 package easvprojects.mytunes.gui.controller;
 
+import easvprojects.mytunes.be.Album;
+import easvprojects.mytunes.be.Artist;
+import easvprojects.mytunes.be.Genre;
+import easvprojects.mytunes.gui.dialog.NameDialog;
 import easvprojects.mytunes.gui.model.LibraryModel;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -15,7 +19,8 @@ import javafx.scene.layout.VBox;
  */
 public class BrowseController extends BaseController {
     private final LibraryModel libraryModel;
-    private Navigator navigator;
+
+    BrowseKind currentBrowse = null;
 
 
     @FXML
@@ -34,19 +39,22 @@ public class BrowseController extends BaseController {
     public BrowseController(LibraryModel libraryModel){
         this.libraryModel = libraryModel;
     }
-
-    public void setNavigator(Navigator navigator){
-        this.navigator = navigator;
-    }
     
     @Override
     public Node rootNode(){
         return root;
     }
 
-    public void onBrowseAdd(ActionEvent actionEvent) {
-
+    public void onBrowseAdd(ActionEvent actionEvent) throws Exception {
+        if( currentBrowse == BrowseKind.ARTISTS){
+            new NameDialog(window(),"New artist", "Save", "Enter artist name", "", (name) -> libraryModel.createArtist(name)).showAndSave();
+        }
+        if(currentBrowse == BrowseKind.ALBUMS){
+            new NameDialog(window(),"New album", "Save", "Album name","", (String name)-> libraryModel.createAlbum(name)).showAndSave();
+        }
+        if(currentBrowse == BrowseKind.GENRES) {
+            new NameDialog(window(), "New genre", "Save", "Genre name", "", (String name)-> libraryModel.createGenre(name)).showAndSave();
+        }
     }
-
-
 }
+
