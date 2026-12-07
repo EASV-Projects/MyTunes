@@ -61,6 +61,11 @@ CREATE TABLE IF NOT EXISTS playlist_song (
     position    INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS recently_played_songs(
+    song_id INTEGER PRIMARY KEY REFERENCES song(id) ON DELETE CASCADE,
+    played_at INTEGER NOT NULL
+);
+
 -- Songs.FavoriteSongs(one-to-many)
 CREATE TABLE IF NOT EXISTS favorite_songs(
     song_id INTEGER PRIMARY KEY REFERENCES song(id) ON DELETE CASCADE
