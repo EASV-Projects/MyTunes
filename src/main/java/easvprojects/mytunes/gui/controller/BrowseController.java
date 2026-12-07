@@ -4,23 +4,29 @@ import easvprojects.mytunes.be.Album;
 import easvprojects.mytunes.be.Artist;
 import easvprojects.mytunes.be.Genre;
 import easvprojects.mytunes.gui.dialog.NameDialog;
-import easvprojects.mytunes.gui.model.LibraryModel;
-import javafx.collections.ObservableList;
+import easvprojects.mytunes.gui.model.ILibraryModel;
+import easvprojects.mytunes.gui.util.Avatars;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+
+import java.util.List;
+import java.util.Locale;
+
 
 /**
  * Controller for BrowseView.fxml: artists, albums or genres shown as tiles,
  * including creating, renaming and deleting them.
  */
 public class BrowseController extends BaseController {
-    private final LibraryModel libraryModel;
+    private final ILibraryModel libraryModel;
     private BrowseKind browseKind;
     private Navigator navigator;
 
@@ -38,15 +44,20 @@ public class BrowseController extends BaseController {
     @FXML
     private Label browseEmptyLabel;
 
-    public BrowseController(LibraryModel libraryModel){
+    public BrowseController(ILibraryModel libraryModel) {
         this.libraryModel = libraryModel;
     }
 
-    public void setNavigator(Navigator navigator) {
+    public void init(Navigator navigator) {
         this.navigator = navigator;
     }
 
-    public void setCurrentBrowse(BrowseKind currentBrowse) { // Load data and show the selected section.
+    @Override
+    public Node rootNode() {  // Return the main element of this view.
+        return root;
+    }
+
+    public void show(BrowseKind currentBrowse) { // Load data and show the selected section.
         run("Could not load catalog", () -> {
             // Load data first. If it fails, keep the current page.
             libraryModel.loadCatalog();
@@ -54,187 +65,189 @@ public class BrowseController extends BaseController {
             this.browseKind = currentBrowse;
             browseHeading.setText(browseKind.title);
             browseAddButton.setText(browseKind.addText);
-
-            // Remove old items before showing the new list.
-            browseGrid.getChildren().clear();
-
-            if (browseKind == BrowseKind.ARTISTS) {
-                showArtists();
-            }
-            if (browseKind == BrowseKind.ALBUMS) {
-                showAlbums();
-            }
-            if (browseKind == BrowseKind.GENRES) {
-                showGenres();
-            }
+            refresh();
         });
     }
-    // Show artist names with Rename and Delete buttons.
-    private void showArtists() {
-        ObservableList<Artist> artists = libraryModel.getArtists();
 
-        for (Artist artist : artists) {
-            Label artistLabel = new Label(artist.getName());
-            Button renameButton = new Button("Rename");
-            Button deleteButton = new Button("Delete");
-            HBox artistRow = new HBox(10, artistLabel, renameButton, deleteButton);
-
-            artistLabel.setOnMouseClicked(event -> navigator.showArtist(artist));
-
-            renameButton.setOnAction(event -> {
-                boolean saved = new NameDialog(
-                        window(),
-                        "Rename artist",
-                        "Save",
-                        "Artist name",
-                        artist.getName(),
-                        newName -> libraryModel.renameArtist(artist, newName)
-                ).showAndSave();
-
-                // Update the page only after saving.
-                if (saved) {
-                    setCurrentBrowse(BrowseKind.ARTISTS);
+    public void refresh() {
+        if (browseKind != null) {
+            run("Could not refresh catalog", () -> {
+                browseGrid.getChildren().clear();
+                if (browseKind == BrowseKind.ARTISTS) {
+                    showItems(libraryModel.getArtists());
+                } else if (browseKind == BrowseKind.ALBUMS) {
+                    showItems(libraryModel.getAlbums());
+                } else if (browseKind == BrowseKind.GENRES) {
+                    showItems(libraryModel.getGenres());
                 }
             });
 
-            // Ask the user before deleting this item.
-            deleteButton.setOnAction(event -> {
-                boolean confirmed = confirmDelete(
-                        artist.getName(),
-                        "The artist will be deleted."
-                );
-
-                if (confirmed) {
-                    run("Could not delete artist", () -> {
-                        libraryModel.deleteArtist(artist);
-                        setCurrentBrowse(BrowseKind.ARTISTS);
-                    });
-                }
-            });
-
-            browseGrid.getChildren().add(artistRow);
-        }
-    }
-    // Show album names with Rename and Delete buttons.
-    private void showAlbums() {
-        ObservableList<Album> albums = libraryModel.getAlbums();
-
-        for (Album album : albums) {
-            Label albumLabel = new Label(album.getName());
-            Button renameButton = new Button("Rename");
-            Button deleteButton = new Button("Delete");
-            HBox albumRow = new HBox(10, albumLabel, renameButton, deleteButton);
-
-            albumLabel.setOnMouseClicked(event -> navigator.showAlbum(album));
-
-            // Open a form with the current name.
-            renameButton.setOnAction(event -> {
-                boolean saved = new NameDialog(
-                        window(),
-                        "Rename album",
-                        "Save",
-                        "Album name",
-                        album.getName(),
-                        newName -> libraryModel.renameAlbum(album, newName)
-                ).showAndSave();
-
-                // Update the page only after saving.
-                if (saved) {
-                    setCurrentBrowse(BrowseKind.ALBUMS);
-                }
-            });
-
-            // Ask the user before deleting this item.
-            deleteButton.setOnAction(event -> {
-                boolean confirmed = confirmDelete(
-                        album.getName(),
-                        "The album will be deleted."
-                );
-
-                if (confirmed) {
-                    run("Could not delete album", () -> {
-                        libraryModel.deleteAlbum(album);
-                        setCurrentBrowse(BrowseKind.ALBUMS);
-                    });
-                }
-            });
-
-            browseGrid.getChildren().add(albumRow);
-        }
-    }
-    // Show genre names with Rename and Delete buttons.
-    private void showGenres() {
-        ObservableList<Genre> genres = libraryModel.getGenres();
-
-        for (Genre genre : genres) {
-            Label genreLabel = new Label(genre.getName());
-            Button renameButton = new Button("Rename");
-            Button deleteButton = new Button("Delete");
-            HBox genreRow = new HBox(10, genreLabel, renameButton, deleteButton);
-
-            genreLabel.setOnMouseClicked(event -> navigator.showGenre(genre));
-
-            // Open a form with the current name.
-            renameButton.setOnAction(event -> {
-                boolean saved = new NameDialog(
-                        window(),
-                        "Rename genre",
-                        "Save",
-                        "Genre name",
-                        genre.getName(),
-                        newName -> libraryModel.renameGenre(genre, newName)
-                ).showAndSave();
-
-                // Update the page only after saving.
-                if (saved) {
-                    setCurrentBrowse(BrowseKind.GENRES);
-                }
-            });
-
-            // Ask the user before deleting this item.
-            deleteButton.setOnAction(event -> {
-                boolean confirmed = confirmDelete(
-                        genre.getName(),
-                        "The genre will be deleted."
-                );
-
-                if (confirmed) {
-                    run("Could not delete genre", () -> {
-                        libraryModel.deleteGenre(genre);
-                        setCurrentBrowse(BrowseKind.GENRES);
-                    });
-                }
-            });
-
-            browseGrid.getChildren().add(genreRow);
         }
     }
 
-    @Override
-    public Node rootNode(){  // Return the main element of this view.
-        return root;
+    public void editItem(Object item) {
+        BrowseKind kind = itemKind(item);
+        boolean saved = new NameDialog(
+                window(),
+                "Rename " + kind.singular,
+                "Save",
+                "Enter " + kind.singular + " name",
+                itemName(item),
+                newName -> renameItem(item, newName)
+        ).showAndSave();
+
+        if (saved) {
+            navigator.catalogChanged();
+        }
     }
 
-    // Open a form to add an artist, album or genre.
-    public void onBrowseAdd(ActionEvent actionEvent) {
-        if( browseKind == BrowseKind.ARTISTS){
-            boolean saved = new NameDialog(window(),"New artist", "Save", "Enter artist name", "", (name) -> libraryModel.createArtist(name)).showAndSave();
-            if(saved){
-                setCurrentBrowse(BrowseKind.ARTISTS);
+    public void deleteItem(Object item) {
+        if (item instanceof Artist artist) {
+            boolean confirmed = confirmDelete(
+                    artist.getName(),
+                    "The artist will be deleted. Songs will be kept without an artist."
+            );
+            if (confirmed) {
+                run("Could not delete artist", () -> {
+                    libraryModel.deleteArtist(artist);
+                    if (navigator.isShowing(artist)) {
+                        navigator.showBrowse(BrowseKind.ARTISTS);
+                    } else navigator.catalogChanged();
+                });
             }
-        }
-        if(browseKind == BrowseKind.ALBUMS){
-            boolean saved = new NameDialog(window(),"New album", "Save", "Album name","", (String name)-> libraryModel.createAlbum(name)).showAndSave();
-            if(saved){
-                setCurrentBrowse(BrowseKind.ALBUMS);
+        } else if (item instanceof Album album) {
+            boolean confirmed = confirmDelete(
+                    album.getName(),
+                    "The album will be deleted. Songs will be kept without an album."
+            );
+
+            if (confirmed) {
+                run("Could not delete album", () -> {
+                    libraryModel.deleteAlbum(album);
+                    if (navigator.isShowing(album)) {
+                        navigator.showBrowse(BrowseKind.ALBUMS);
+                    } else navigator.catalogChanged();
+                });
             }
-        }
-        if(browseKind == BrowseKind.GENRES) {
-            boolean saved = new NameDialog(window(), "New genre", "Save", "Genre name", "", (String name)-> libraryModel.createGenre(name)).showAndSave();
-            if(saved){
-                setCurrentBrowse(BrowseKind.GENRES);
+        } else if (item instanceof Genre genre) {
+            boolean confirmed = confirmDelete(
+                    genre.getName(),
+                    "The genre will be deleted. Songs will be kept, but this genre will be removed from them."
+            );
+
+            if (confirmed) {
+                run("Could not delete genre", () -> {
+                    libraryModel.deleteGenre(genre);
+                    if (navigator.isShowing(genre)) {
+                        navigator.showBrowse(BrowseKind.GENRES);
+                    } else navigator.catalogChanged();
+                });
             }
         }
     }
+
+
+    @FXML
+    private void onBrowseAdd(ActionEvent actionEvent) {
+        boolean saved = new NameDialog(window(), "New " + browseKind.singular, "Save", "Enter " + browseKind.singular + " name", "", this::createItem).showAndSave();
+        if (saved) {
+            refresh();
+        }
+    }
+
+
+    private void showItems(List<?> items) throws Exception {
+        browseEmptyLabel.setText("No " + browseKind.title.toLowerCase(Locale.ROOT) + " yet");
+        browseEmptyLabel.setVisible(items.isEmpty());
+        browseCaption.setText(items.size() + " " + browseKind.title.toLowerCase(Locale.ROOT));
+        for (Object item : items) {
+            Label itemLabel = new Label(itemName(item));
+            Label countLabel = new Label(songCount(songCount(item)));
+            countLabel.getStyleClass().add("tile-caption");
+            MenuItem renameMenuItem = new MenuItem("Rename");
+            MenuItem deleteMenuItem = new MenuItem("Delete");
+            ContextMenu menu = new ContextMenu(renameMenuItem, deleteMenuItem);
+            renameMenuItem.setOnAction(event -> editItem(item));
+            deleteMenuItem.setOnAction(event -> deleteItem(item));
+            VBox tile = new VBox(10, Avatars.circle(itemName(item), 80), itemLabel, countLabel);
+            tile.setOnContextMenuRequested(event -> {
+                menu.show(tile, event.getScreenX(), event.getScreenY());
+                event.consume();
+            });
+            tile.getStyleClass().add("tile");
+            tile.setOnMouseClicked(event -> {
+                if (event.getButton() == MouseButton.PRIMARY) {
+                    openItem(item);
+                }
+            });
+            itemLabel.getStyleClass().add("tile-title");
+            browseGrid.getChildren().add(tile);
+        }
+    }
+
+    private void openItem(Object item) {
+        if (item instanceof Artist artist) {
+            navigator.showArtist(artist);
+        } else if (item instanceof Album album) {
+            navigator.showAlbum(album);
+        } else if (item instanceof Genre genre) {
+            navigator.showGenre(genre);
+        }
+    }
+
+    private void createItem(String name) throws Exception {
+        switch (browseKind) {
+            case ARTISTS -> libraryModel.createArtist(name);
+            case ALBUMS -> libraryModel.createAlbum(name);
+            case GENRES -> libraryModel.createGenre(name);
+        }
+    }
+
+
+    private void renameItem(Object item, String name) throws Exception {
+        if (item instanceof Artist artist) {
+            libraryModel.renameArtist(artist, name);
+        } else if (item instanceof Album album) {
+            libraryModel.renameAlbum(album, name);
+        } else if (item instanceof Genre genre) {
+            libraryModel.renameGenre(genre, name);
+        }
+    }
+
+
+    private BrowseKind itemKind(Object item) {
+        if (item instanceof Artist artist) {
+            return BrowseKind.ARTISTS;
+        } else if (item instanceof Album album) {
+            return BrowseKind.ALBUMS;
+        } else if (item instanceof Genre genre) {
+            return BrowseKind.GENRES;
+        }
+        throw new IllegalArgumentException("Unsupported catalog item");
+    }
+
+    private String itemName(Object item) {
+        if (item instanceof Artist artist) {
+            return artist.getName();
+        } else if (item instanceof Album album) {
+            return album.getName();
+        } else if (item instanceof Genre genre) {
+            return genre.getName();
+        }
+        throw new IllegalArgumentException("Unsupported catalog item");
+    }
+
+    private int songCount(Object item) throws Exception {
+        if (item instanceof Artist artist) {
+            return libraryModel.countSongsByArtist(artist);
+        } else if (item instanceof Genre genre) {
+            return libraryModel.countSongsByGenre(genre);
+        } else if (item instanceof Album album) {
+            return album.getSongs().size();
+        }
+        return 0;
+    }
+
+
 }
 
