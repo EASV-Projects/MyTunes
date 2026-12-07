@@ -15,7 +15,7 @@ import javafx.util.Callback;
 public class ControllerFactory implements Callback<Class<?>, Object> {
     private final LibraryModel library;
     private final PlayerModel player;
-    private final PlaylistModel playlists;
+    private final PlaylistModel playlist;
     private final SearchModel search;
 
     public ControllerFactory(LibraryModel library, PlayerModel player, PlaylistModel playlist, SearchModel search ){
@@ -40,7 +40,7 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
             return new BrowseController(library);
         }
         if(controllerClass == MainController.class){
-            return new MainController(library, playlists, search, player);
+            return new MainController(library, playlist, search, player);
         }
         throw new IllegalArgumentException("Unknown controller: " + controllerClass.getName());
     }
