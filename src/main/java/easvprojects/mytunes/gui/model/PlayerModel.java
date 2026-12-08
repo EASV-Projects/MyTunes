@@ -7,19 +7,18 @@ import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
-import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.util.Duration;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * GUI model for playback. Wraps JavaFX's MediaPlayer and keeps a queue of songs
@@ -27,141 +26,9 @@ import java.util.List;
  * <p>
  * The player bar binds to the properties here; it never touches MediaPlayer itself.
  */
-public class PlayerModel implements IPlayerModel{
+public class PlayerModel implements IPlayerModel {
 
-    /**
-     * @return
-     */
-    @Override
-    public ReadOnlyObjectProperty<Song> currentSongProperty() {
-        return null;
-    }
-
-    /**
-     * @return
-     */
-    @Override
-    public Song getCurrentSong() {
-        return null;
-    }
-
-    /**
-     * @return
-     */
-    @Override
-    public ReadOnlyBooleanProperty playingProperty() {
-        return null;
-    }
-
-    /**
-     * @return
-     */
-    @Override
-    public ReadOnlyObjectProperty<Duration> currentTimeProperty() {
-        return null;
-    }
-
-    /**
-     * @return
-     */
-    @Override
-    public ReadOnlyObjectProperty<Duration> totalTimeProperty() {
-        return null;
-    }
-
-    /**
-     * Volume from 0.0 to 1.0.
-     */
-    @Override
-    public DoubleProperty volumeProperty() {
-        return null;
-    }
-
-    /**
-     * @return
-     */
-    @Override
-    public BooleanProperty repeatProperty() {
-        return null;
-    }
-
-    /**
-     * @return
-     */
-    @Override
-    public BooleanProperty shuffleProperty() {
-        return null;
-    }
-
-    /**
-     * Called with a message when a song can't be played (missing file, unsupported format...).
-     *
-     * @param handler
-     */
-    @Override
-    public void setOnError(Consumer<String> handler) {
-
-    }
-
-    /**
-     * Replaces the queue with {@code songs} and starts playing the one at {@code startIndex}.
-     *
-     * @param songs
-     * @param startIndex
-     */
-    @Override
-    public void playQueue(List<Song> songs, int startIndex) {
-
-    }
-
-    /**
-     *
-     */
-    @Override
-    public void togglePlayPause() {
-
-    }
-
-    /**
-     *
-     */
-    @Override
-    public void next() {
-
-    }
-
-    /**
-     *
-     */
-    @Override
-    public void previous() {
-
-    }
-
-    /**
-     * Jumps to a point in the song, from 0.0 (start) to 1.0 (end).
-     *
-     * @param fraction
-     */
-    @Override
-    public void seek(double fraction) {
-
-    }
-
-    /**
-     *
-     */
-    @Override
-    public void stop() {
-
-    }
-
-    /**
-     * Releases the media player. Call when the app closes.
-     */
-    @Override
-    public void dispose() {
-
+    /** "Previous" restarts the current song if it has played longer than this. */
     private static final Duration RESTART_THRESHOLD = Duration.seconds(3);
 
     private final ObjectProperty<Song> currentSong = new SimpleObjectProperty<>();
@@ -169,49 +36,87 @@ public class PlayerModel implements IPlayerModel{
     private final ObjectProperty<Duration> currentTime = new SimpleObjectProperty<>(Duration.ZERO);
     private final ObjectProperty<Duration> totalTime = new SimpleObjectProperty<>(Duration.ZERO);
     private final DoubleProperty volume = new SimpleDoubleProperty(0.5);
-    private final StringProperty errorMessage = new SimpleStringProperty();
+    private final BooleanProperty repeat = new SimpleBooleanProperty(false);
+    private final BooleanProperty shuffle = new SimpleBooleanProperty(false);
+
+    private Consumer<String> errorHandler;
 
     private List<Song> queue = List.of();
-    private int index = -1;
+    private List<Integer> order = List.of();   // order in which queue indexes are played
+    private int pos = -1;                      // position in 'order'
     private MediaPlayer player;
 
-    //  Properties for the player bar to bind to
+    public PlayerModel() {
+        // Turning shuffle on or off keeps the current song and reorders the rest
+        shuffle.addListener((obs, was, is) -> {
+            if (pos >= 0 && pos < order.size()) {
+                buildOrder(order.get(pos));
+            }
+        });
+    }
 
+    // ---- Properties for the player bar to bind to ----
+
+    @Override
     public ReadOnlyObjectProperty<Song> currentSongProperty() {
         return currentSong;
     }
 
+    @Override
+    public Song getCurrentSong() {
+        return currentSong.get();
+    }
+
+    @Override
     public ReadOnlyBooleanProperty playingProperty() {
         return playing;
     }
 
+    @Override
     public ReadOnlyObjectProperty<Duration> currentTimeProperty() {
         return currentTime;
     }
 
+    @Override
     public ReadOnlyObjectProperty<Duration> totalTimeProperty() {
         return totalTime;
     }
 
+    @Override
     public DoubleProperty volumeProperty() {
         return volume;
     }
 
-    public ReadOnlyStringProperty errorMessageProperty() {
-        return errorMessage;
+    @Override
+    public BooleanProperty repeatProperty() {
+        return repeat;
     }
 
-    // Controls
+    @Override
+    public BooleanProperty shuffleProperty() {
+        return shuffle;
+    }
+    /** Called with a message when a song can't be played (missing file, unsupported format...). */
+    @Override
+    public void setOnError(Consumer<String> handler) {
+        this.errorHandler = handler;
+    }
 
-    public void play(List<Song> songs, int startIndex) {
+    // ---- Controls ----
+
+
+    @Override
+    public void playQueue(List<Song> songs, int startIndex) {
         if (songs == null || startIndex < 0 || startIndex >= songs.size()) {
             return;
         }
         queue = new ArrayList<>(songs);
-        index = startIndex;
-        load(queue.get(index));
+        buildOrder(startIndex);
+        load(queue.get(order.get(pos)));
     }
 
+    /** Pauses if playing, otherwise plays or resumes. */
+    @Override
     public void togglePlayPause() {
         if (player == null) {
             return;
@@ -223,22 +128,23 @@ public class PlayerModel implements IPlayerModel{
         }
     }
 
-    public boolean hasNext() {
-        return index >= 0 && index < queue.size() - 1;
-    }
-
-    public boolean hasPrevious() {
-        return index > 0;
-    }
-
+    @Override
     public void next() {
-        if (hasNext()) {
-            index++;
-            load(queue.get(index));
+        if (order.isEmpty()) {
+            return;
         }
+        if (hasNext()) {
+            pos++;
+        } else if (repeat.get()) {
+            pos = 0;
+        } else {
+            return;
+        }
+        load(queue.get(order.get(pos)));
     }
 
 
+    @Override
     public void previous() {
         if (player == null) {
             return;
@@ -246,29 +152,66 @@ public class PlayerModel implements IPlayerModel{
         if (currentTime.get().greaterThan(RESTART_THRESHOLD) || !hasPrevious()) {
             player.seek(Duration.ZERO);
         } else {
-            index--;
-            load(queue.get(index));
+            pos--;
+            load(queue.get(order.get(pos)));
         }
     }
 
-    public void seek(Duration position) {
-        if (player != null && position != null) {
-            player.seek(position);
+    /** Jumps to a point in the song, from 0.0 (start) to 1.0 (end). */
+    @Override
+    public void seek(double fraction) {
+        Duration total = totalTime.get();
+        if (player == null || total == null || total.isUnknown() || total.lessThanOrEqualTo(Duration.ZERO)) {
+            return;
         }
+        double clamped = Math.max(0.0, Math.min(1.0, fraction));
+        player.seek(total.multiply(clamped));
     }
 
+    @Override
     public void stop() {
         release();
         queue = List.of();
-        index = -1;
+        order = List.of();
+        pos = -1;
         currentSong.set(null);
     }
 
-    // Internals
+    /** Releases the media player. Call when the app closes. */
+    @Override
+    public void dispose() {
+        stop();
+    }
+
+    // ---- Internals ----
+
+    private boolean hasNext() {
+        return pos >= 0 && pos < order.size() - 1;
+    }
+
+    private boolean hasPrevious() {
+        return pos > 0;
+    }
+
+
+    private void buildOrder(int firstIndex) {
+        List<Integer> indexes = new ArrayList<>();
+        for (int i = 0; i < queue.size(); i++) {
+            indexes.add(i);
+        }
+        if (shuffle.get()) {
+            indexes.remove(Integer.valueOf(firstIndex));
+            Collections.shuffle(indexes);
+            indexes.add(0, firstIndex);
+            pos = 0;
+        } else {
+            pos = firstIndex;
+        }
+        order = indexes;
+    }
 
     private void load(Song song) {
         release();
-        errorMessage.set(null);
         currentSong.set(song);
 
         try {
@@ -319,8 +262,9 @@ public class PlayerModel implements IPlayerModel{
         }
     }
 
+    /** Moves on to the next song, or stops at the end of the queue. */
     private void songEnded() {
-        if (hasNext()) {
+        if (hasNext() || repeat.get()) {
             next();
         } else if (player != null) {
             player.stop();   // back to the start, ready to be played again
@@ -329,12 +273,14 @@ public class PlayerModel implements IPlayerModel{
 
     private void fail(String reason) {
         release();
-        errorMessage.set("Could not play this song" + (reason == null ? "" : ": " + reason));
+        if (errorHandler != null) {
+            errorHandler.accept("Could not play this song" + (reason == null ? "" : ": " + reason));
+        }
     }
 
     private void release() {
         MediaPlayer old = player;
-        player = null;
+        player = null;   // set first, so late callbacks from the old player are ignored
         if (old != null) {
             old.volumeProperty().unbind();
             old.dispose();
