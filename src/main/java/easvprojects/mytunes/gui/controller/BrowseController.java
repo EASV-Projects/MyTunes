@@ -57,32 +57,39 @@ public class BrowseController extends BaseController {
         return root;
     }
 
-    public void show(BrowseKind currentBrowse) { // Load data and show the selected section.
+    /**
+     * Loads the catalog and shows the selected section.
+     * Returns false if loading failed, so the caller can keep the current page.
+     */
+    public boolean show(BrowseKind currentBrowse) {
+        boolean[] loaded = {false};
         run("Could not load catalog", () -> {
-            // Load data first. If it fails, keep the current page.
             libraryModel.loadCatalog();
-
-            this.browseKind = currentBrowse;
-            browseHeading.setText(browseKind.title);
-            browseAddButton.setText(browseKind.addText);
-            refresh();
+            loaded[0] = true;
         });
+        if (!loaded[0]) {
+            return false;
+        }
+
+        this.browseKind = currentBrowse;
+        browseHeading.setText(browseKind.title);
+        browseAddButton.setText(browseKind.addText);
+        refresh();
+        return true;
     }
 
     public void refresh() {
-        if (browseKind != null) {
-            run("Could not refresh catalog", () -> {
-                browseGrid.getChildren().clear();
-                if (browseKind == BrowseKind.ARTISTS) {
-                    showItems(libraryModel.getArtists());
-                } else if (browseKind == BrowseKind.ALBUMS) {
-                    showItems(libraryModel.getAlbums());
-                } else if (browseKind == BrowseKind.GENRES) {
-                    showItems(libraryModel.getGenres());
-                }
-            });
-
+        if (browseKind == null) {
+            return;
         }
+        run("Could not refresh catalog", () -> {
+            browseGrid.getChildren().clear();
+            switch (browseKind) {
+                case ARTISTS -> showItems(libraryModel.getArtists());
+                case ALBUMS -> showItems(libraryModel.getAlbums());
+                case GENRES -> showItems(libraryModel.getGenres());
+            }
+        });
     }
 
     public void editItem(Object item) {
@@ -102,48 +109,29 @@ public class BrowseController extends BaseController {
     }
 
     public void deleteItem(Object item) {
-        if (item instanceof Artist artist) {
-            boolean confirmed = confirmDelete(
-                    artist.getName(),
-                    "The artist will be deleted. Songs will be kept without an artist."
-            );
-            if (confirmed) {
-                run("Could not delete artist", () -> {
-                    libraryModel.deleteArtist(artist);
-                    if (navigator.isShowing(artist)) {
-                        navigator.showBrowse(BrowseKind.ARTISTS);
-                    } else navigator.catalogChanged();
-                });
-            }
-        } else if (item instanceof Album album) {
-            boolean confirmed = confirmDelete(
-                    album.getName(),
-                    "The album will be deleted. Songs will be kept without an album."
-            );
-
-            if (confirmed) {
-                run("Could not delete album", () -> {
-                    libraryModel.deleteAlbum(album);
-                    if (navigator.isShowing(album)) {
-                        navigator.showBrowse(BrowseKind.ALBUMS);
-                    } else navigator.catalogChanged();
-                });
-            }
-        } else if (item instanceof Genre genre) {
-            boolean confirmed = confirmDelete(
-                    genre.getName(),
-                    "The genre will be deleted. Songs will be kept, but this genre will be removed from them."
-            );
-
-            if (confirmed) {
-                run("Could not delete genre", () -> {
-                    libraryModel.deleteGenre(genre);
-                    if (navigator.isShowing(genre)) {
-                        navigator.showBrowse(BrowseKind.GENRES);
-                    } else navigator.catalogChanged();
-                });
-            }
+        String consequence = switch (item) {
+            case Artist a -> "The artist will be deleted. Songs will be kept without an artist.";
+            case Album a -> "The album will be deleted. Songs will be kept without an album.";
+            case Genre g -> "The genre will be deleted. Songs will be kept, but this genre will be removed from them.";
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
+        };
+        BrowseKind kind = itemKind(item);
+        if (!confirmDelete(itemName(item), consequence)) {
+            return;
         }
+        run("Could not delete " + kind.singular, () -> {
+            switch (item) {
+                case Artist artist -> libraryModel.deleteArtist(artist);
+                case Album album -> libraryModel.deleteAlbum(album);
+                case Genre genre -> libraryModel.deleteGenre(genre);
+                default -> throw new IllegalArgumentException("Unsupported catalog item");
+            }
+            if (navigator.isShowing(item)) {
+                navigator.showBrowse(kind);
+            } else {
+                navigator.catalogChanged();
+            }
+        });
     }
 
 
@@ -159,10 +147,12 @@ public class BrowseController extends BaseController {
     private void showItems(List<?> items) throws Exception {
         browseEmptyLabel.setText("No " + browseKind.title.toLowerCase(Locale.ROOT) + " yet");
         browseEmptyLabel.setVisible(items.isEmpty());
-        browseCaption.setText(items.size() + " " + browseKind.title.toLowerCase(Locale.ROOT));
+        browseCaption.setText(items.size() == 1
+                ? "1 " + browseKind.singular
+                : items.size() + " " + browseKind.title.toLowerCase(Locale.ROOT));
         for (Object item : items) {
             Label itemLabel = new Label(itemName(item));
-            Label countLabel = new Label(songCount(songCount(item)));
+            Label countLabel = new Label(songCount(countSongs(item)));
             countLabel.getStyleClass().add("tile-caption");
             MenuItem renameMenuItem = new MenuItem("Rename");
             MenuItem deleteMenuItem = new MenuItem("Delete");
@@ -186,12 +176,11 @@ public class BrowseController extends BaseController {
     }
 
     private void openItem(Object item) {
-        if (item instanceof Artist artist) {
-            navigator.showArtist(artist);
-        } else if (item instanceof Album album) {
-            navigator.showAlbum(album);
-        } else if (item instanceof Genre genre) {
-            navigator.showGenre(genre);
+        switch (item) {
+            case Artist artist -> navigator.showArtist(artist);
+            case Album album -> navigator.showAlbum(album);
+            case Genre genre -> navigator.showGenre(genre);
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
         }
     }
 
@@ -205,49 +194,38 @@ public class BrowseController extends BaseController {
 
 
     private void renameItem(Object item, String name) throws Exception {
-        if (item instanceof Artist artist) {
-            libraryModel.renameArtist(artist, name);
-        } else if (item instanceof Album album) {
-            libraryModel.renameAlbum(album, name);
-        } else if (item instanceof Genre genre) {
-            libraryModel.renameGenre(genre, name);
+        switch (item) {
+            case Artist artist -> libraryModel.renameArtist(artist, name);
+            case Album album -> libraryModel.renameAlbum(album, name);
+            case Genre genre -> libraryModel.renameGenre(genre, name);
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
         }
     }
 
-
     private BrowseKind itemKind(Object item) {
-        if (item instanceof Artist artist) {
-            return BrowseKind.ARTISTS;
-        } else if (item instanceof Album album) {
-            return BrowseKind.ALBUMS;
-        } else if (item instanceof Genre genre) {
-            return BrowseKind.GENRES;
-        }
-        throw new IllegalArgumentException("Unsupported catalog item");
+        return switch (item) {
+            case Artist a -> BrowseKind.ARTISTS;
+            case Album a -> BrowseKind.ALBUMS;
+            case Genre g -> BrowseKind.GENRES;
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
+        };
     }
 
     private String itemName(Object item) {
-        if (item instanceof Artist artist) {
-            return artist.getName();
-        } else if (item instanceof Album album) {
-            return album.getName();
-        } else if (item instanceof Genre genre) {
-            return genre.getName();
-        }
-        throw new IllegalArgumentException("Unsupported catalog item");
+        return switch (item) {
+            case Artist artist -> artist.getName();
+            case Album album -> album.getName();
+            case Genre genre -> genre.getName();
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
+        };
     }
 
-    private int songCount(Object item) throws Exception {
-        if (item instanceof Artist artist) {
-            return libraryModel.countSongsByArtist(artist);
-        } else if (item instanceof Genre genre) {
-            return libraryModel.countSongsByGenre(genre);
-        } else if (item instanceof Album album) {
-            return album.getSongs().size();
-        }
-        return 0;
+    private int countSongs(Object item) throws Exception {
+        return switch (item) {
+            case Artist artist -> libraryModel.countSongsByArtist(artist);
+            case Genre genre -> libraryModel.countSongsByGenre(genre);
+            case Album album -> album.getSongs().size();
+            default -> 0;
+        };
     }
-
-
 }
-

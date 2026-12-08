@@ -13,6 +13,7 @@ module easvprojects.mytunes {
     requires com.almasb.fxgl.all;
     requires java.sql;
     requires jdk.compiler;
+    requires javafx.base;
 
     opens easvprojects.mytunes to javafx.fxml;
     opens easvprojects.mytunes.gui.controller to javafx.fxml;   // added: fixes your crash
