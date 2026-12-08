@@ -1,9 +1,231 @@
 package easvprojects.mytunes.gui.controller;
 
+import easvprojects.mytunes.be.Album;
+import easvprojects.mytunes.be.Artist;
+import easvprojects.mytunes.be.Genre;
+import easvprojects.mytunes.gui.dialog.NameDialog;
+import easvprojects.mytunes.gui.model.ILibraryModel;
+import easvprojects.mytunes.gui.util.Avatars;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.VBox;
+
+import java.util.List;
+import java.util.Locale;
+
+
 /**
  * Controller for BrowseView.fxml: artists, albums or genres shown as tiles,
  * including creating, renaming and deleting them.
  */
 public class BrowseController extends BaseController {
+    private final ILibraryModel libraryModel;
+    private BrowseKind browseKind;
+    private Navigator navigator;
 
+
+    @FXML
+    private VBox root;
+    @FXML
+    private Label browseHeading;
+    @FXML
+    private Label browseCaption;
+    @FXML
+    private Button browseAddButton;
+    @FXML
+    private FlowPane browseGrid;
+    @FXML
+    private Label browseEmptyLabel;
+
+    public BrowseController(ILibraryModel libraryModel) {
+        this.libraryModel = libraryModel;
+    }
+
+    public void init(Navigator navigator) {
+        this.navigator = navigator;
+    }
+
+    @Override
+    public Node rootNode() {  // Return the main element of this view.
+        return root;
+    }
+
+    /**
+     * Loads the catalog and shows the selected section.
+     * Returns false if loading failed, so the caller can keep the current page.
+     */
+    public boolean show(BrowseKind currentBrowse) {
+        boolean[] loaded = {false};
+        run("Could not load catalog", () -> {
+            libraryModel.loadCatalog();
+            loaded[0] = true;
+        });
+        if (!loaded[0]) {
+            return false;
+        }
+
+        this.browseKind = currentBrowse;
+        browseHeading.setText(browseKind.title);
+        browseAddButton.setText(browseKind.addText);
+        refresh();
+        return true;
+    }
+
+    public void refresh() {
+        if (browseKind == null) {
+            return;
+        }
+        run("Could not refresh catalog", () -> {
+            browseGrid.getChildren().clear();
+            switch (browseKind) {
+                case ARTISTS -> showItems(libraryModel.getArtists());
+                case ALBUMS -> showItems(libraryModel.getAlbums());
+                case GENRES -> showItems(libraryModel.getGenres());
+            }
+        });
+    }
+
+    public void editItem(Object item) {
+        BrowseKind kind = itemKind(item);
+        boolean saved = new NameDialog(
+                window(),
+                "Rename " + kind.singular,
+                "Save",
+                "Enter " + kind.singular + " name",
+                itemName(item),
+                newName -> renameItem(item, newName)
+        ).showAndSave();
+
+        if (saved) {
+            navigator.catalogChanged();
+        }
+    }
+
+    public void deleteItem(Object item) {
+        String consequence = switch (item) {
+            case Artist a -> "The artist will be deleted. Songs will be kept without an artist.";
+            case Album a -> "The album will be deleted. Songs will be kept without an album.";
+            case Genre g -> "The genre will be deleted. Songs will be kept, but this genre will be removed from them.";
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
+        };
+        BrowseKind kind = itemKind(item);
+        if (!confirmDelete(itemName(item), consequence)) {
+            return;
+        }
+        run("Could not delete " + kind.singular, () -> {
+            switch (item) {
+                case Artist artist -> libraryModel.deleteArtist(artist);
+                case Album album -> libraryModel.deleteAlbum(album);
+                case Genre genre -> libraryModel.deleteGenre(genre);
+                default -> throw new IllegalArgumentException("Unsupported catalog item");
+            }
+            if (navigator.isShowing(item)) {
+                navigator.showBrowse(kind);
+            } else {
+                navigator.catalogChanged();
+            }
+        });
+    }
+
+
+    @FXML
+    private void onBrowseAdd(ActionEvent actionEvent) {
+        boolean saved = new NameDialog(window(), "New " + browseKind.singular, "Save", "Enter " + browseKind.singular + " name", "", this::createItem).showAndSave();
+        if (saved) {
+            refresh();
+        }
+    }
+
+
+    private void showItems(List<?> items) throws Exception {
+        browseEmptyLabel.setText("No " + browseKind.title.toLowerCase(Locale.ROOT) + " yet");
+        browseEmptyLabel.setVisible(items.isEmpty());
+        browseCaption.setText(items.size() == 1
+                ? "1 " + browseKind.singular
+                : items.size() + " " + browseKind.title.toLowerCase(Locale.ROOT));
+        for (Object item : items) {
+            Label itemLabel = new Label(itemName(item));
+            Label countLabel = new Label(songCount(countSongs(item)));
+            countLabel.getStyleClass().add("tile-caption");
+            MenuItem renameMenuItem = new MenuItem("Rename");
+            MenuItem deleteMenuItem = new MenuItem("Delete");
+            ContextMenu menu = new ContextMenu(renameMenuItem, deleteMenuItem);
+            renameMenuItem.setOnAction(event -> editItem(item));
+            deleteMenuItem.setOnAction(event -> deleteItem(item));
+            VBox tile = new VBox(10, Avatars.circle(itemName(item), 80), itemLabel, countLabel);
+            tile.setOnContextMenuRequested(event -> {
+                menu.show(tile, event.getScreenX(), event.getScreenY());
+                event.consume();
+            });
+            tile.getStyleClass().add("tile");
+            tile.setOnMouseClicked(event -> {
+                if (event.getButton() == MouseButton.PRIMARY) {
+                    openItem(item);
+                }
+            });
+            itemLabel.getStyleClass().add("tile-title");
+            browseGrid.getChildren().add(tile);
+        }
+    }
+
+    private void openItem(Object item) {
+        switch (item) {
+            case Artist artist -> navigator.showArtist(artist);
+            case Album album -> navigator.showAlbum(album);
+            case Genre genre -> navigator.showGenre(genre);
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
+        }
+    }
+
+    private void createItem(String name) throws Exception {
+        switch (browseKind) {
+            case ARTISTS -> libraryModel.createArtist(name);
+            case ALBUMS -> libraryModel.createAlbum(name);
+            case GENRES -> libraryModel.createGenre(name);
+        }
+    }
+
+
+    private void renameItem(Object item, String name) throws Exception {
+        switch (item) {
+            case Artist artist -> libraryModel.renameArtist(artist, name);
+            case Album album -> libraryModel.renameAlbum(album, name);
+            case Genre genre -> libraryModel.renameGenre(genre, name);
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
+        }
+    }
+
+    private BrowseKind itemKind(Object item) {
+        return switch (item) {
+            case Artist a -> BrowseKind.ARTISTS;
+            case Album a -> BrowseKind.ALBUMS;
+            case Genre g -> BrowseKind.GENRES;
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
+        };
+    }
+
+    private String itemName(Object item) {
+        return switch (item) {
+            case Artist artist -> artist.getName();
+            case Album album -> album.getName();
+            case Genre genre -> genre.getName();
+            default -> throw new IllegalArgumentException("Unsupported catalog item");
+        };
+    }
+
+    private int countSongs(Object item) throws Exception {
+        return switch (item) {
+            case Artist artist -> libraryModel.countSongsByArtist(artist);
+            case Genre genre -> libraryModel.countSongsByGenre(genre);
+            case Album album -> album.getSongs().size();
+            default -> 0;
+        };
+    }
 }
