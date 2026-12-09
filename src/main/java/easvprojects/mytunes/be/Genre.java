@@ -1,8 +1,8 @@
 package easvprojects.mytunes.be;
 
 public class Genre {
-    private int id;
     private final String name;
+    private int id;
 
     public Genre(String name) {
         this.name = name;

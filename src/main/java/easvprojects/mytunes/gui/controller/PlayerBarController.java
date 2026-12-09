@@ -1,7 +1,7 @@
 package easvprojects.mytunes.gui.controller;
 
 import easvprojects.mytunes.be.Song;
-import easvprojects.mytunes.gui.model.IPlayerModel;
+import easvprojects.mytunes.gui.model.PlayerModel;
 import easvprojects.mytunes.gui.util.Avatars;
 import easvprojects.mytunes.gui.util.Theme;
 import javafx.application.Platform;
@@ -17,7 +17,7 @@ import javafx.util.Duration;
 
 public class PlayerBarController extends BaseController {
 
-    private final IPlayerModel player;
+    private final PlayerModel player;
     @FXML
     private HBox root;
     @FXML
@@ -53,7 +53,7 @@ public class PlayerBarController extends BaseController {
     private Navigator navigator;
     private boolean updatingSlider;
 
-    public PlayerBarController(IPlayerModel player) {
+    public PlayerBarController(PlayerModel player) {
         this.player = player;
     }
 

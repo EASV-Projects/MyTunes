@@ -10,7 +10,7 @@ import easvprojects.mytunes.dal.db.PlaylistDAO;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PlaylistManager implements IPlaylistManager {
+public class PlaylistManager {
 
     private final IPlaylistDAO playlistDAO;
 
@@ -32,7 +32,7 @@ public class PlaylistManager implements IPlaylistManager {
      * @throws IllegalArgumentException if the name is blank
      * @throws Exception                if the playlist could not be saved
      */
-    @Override
+
     public void createPlaylist(String name, String description) throws Exception {
         String validName = Validation.requireText(name, "Playlist name");
         String validDescription = description == null ? "" : description.trim();
@@ -46,7 +46,7 @@ public class PlaylistManager implements IPlaylistManager {
      * @param song
      * @throws IllegalArgumentException if the playlist or song is null
      */
-    @Override
+
     public void addSongToPlaylist(Playlist playlist, Song song) throws Exception {
         Validation.requireNonNull(playlist, "Playlist");
         Validation.requireNonNull(song, "Song");
@@ -56,7 +56,7 @@ public class PlaylistManager implements IPlaylistManager {
     /**
      * Returns every playlist.
      */
-    @Override
+
     public List<Playlist> getAllPlaylists() throws Exception {
         return playlistDAO.getPlaylists();
     }
@@ -67,7 +67,7 @@ public class PlaylistManager implements IPlaylistManager {
      *
      * @param query
      */
-    @Override
+
     public List<Playlist> searchPlaylists(String query) throws Exception {
         if (Validation.isBlank(query)) {
             return getAllPlaylists();
@@ -81,7 +81,7 @@ public class PlaylistManager implements IPlaylistManager {
      * @param genre
      * @throws IllegalArgumentException if the genre is null
      */
-    @Override
+
     public List<Playlist> getPlaylistsByGenre(Genre genre) throws Exception {
         Validation.requireNonNull(genre, "Genre");
         return playlistDAO.getPlaylistsByGenre(genre);
@@ -93,7 +93,7 @@ public class PlaylistManager implements IPlaylistManager {
      * @param song
      * @throws IllegalArgumentException if the song is null
      */
-    @Override
+
     public List<Playlist> getPlaylistsBySong(Song song) throws Exception {
         Validation.requireNonNull(song, "Song");
         return playlistDAO.getPlaylistsBySong(song);
@@ -105,7 +105,7 @@ public class PlaylistManager implements IPlaylistManager {
      * @param playlist
      * @throws IllegalArgumentException if the playlist is null
      */
-    @Override
+
     public List<Song> getSongsOnPlaylist(Playlist playlist) throws Exception {
         Validation.requireNonNull(playlist, "Playlist");
         return playlistDAO.getSongsOnPlaylist(playlist);
@@ -118,7 +118,7 @@ public class PlaylistManager implements IPlaylistManager {
      * @param playlist
      * @throws IllegalArgumentException if the playlist is null or its name is blank
      */
-    @Override
+
     public void updatePlaylist(Playlist playlist) throws Exception {
         Validation.requireNonNull(playlist, "Playlist");
         Validation.requireText(playlist.getName(), "Playlist name");
@@ -134,7 +134,7 @@ public class PlaylistManager implements IPlaylistManager {
      * @param toPosition
      * @throws IllegalArgumentException if the playlist is null or a position is not on the playlist
      */
-    @Override
+
     public void moveSong(Playlist playlist, int fromPosition, int toPosition) throws Exception {
         Validation.requireNonNull(playlist, "Playlist");
         int playlistSize = getSongsOnPlaylist(playlist).size();
@@ -154,7 +154,7 @@ public class PlaylistManager implements IPlaylistManager {
      * @param position
      * @throws IllegalArgumentException if the playlist is null or the position is not on the playlist
      */
-    @Override
+
     public void moveSongUp(Playlist playlist, int position) throws Exception {
         if (position == 0) {
             return;
@@ -170,7 +170,7 @@ public class PlaylistManager implements IPlaylistManager {
      * @param position
      * @throws IllegalArgumentException if the playlist is null or the position is not on the playlist
      */
-    @Override
+
     public void moveSongDown(Playlist playlist, int position) throws Exception {
         int playlistSize = getSongsOnPlaylist(playlist).size();
         Validation.requireValidPosition(position, playlistSize);
@@ -188,14 +188,14 @@ public class PlaylistManager implements IPlaylistManager {
      * @param position
      * @throws IllegalArgumentException if the playlist is null or the position is not on the playlist
      */
-    @Override
+
     public void removeSongFromPlaylist(Playlist playlist, int position) throws Exception {
         Validation.requireNonNull(playlist, "Playlist");
         Validation.requireValidPosition(position, playlistDAO.getSongsOnPlaylist(playlist).size());
         playlistDAO.removeSongFromPlaylist(playlist, position);
     }
 
-    @Override
+
     public void deletePlaylist(Playlist playlist) throws Exception {
         Validation.requireNonNull(playlist, "Playlist");
         playlistDAO.deletePlaylist(playlist.getId());

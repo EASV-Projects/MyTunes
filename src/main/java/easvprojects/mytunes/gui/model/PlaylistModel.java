@@ -2,7 +2,7 @@ package easvprojects.mytunes.gui.model;
 
 import easvprojects.mytunes.be.Playlist;
 import easvprojects.mytunes.be.Song;
-import easvprojects.mytunes.bll.IPlaylistManager;
+import easvprojects.mytunes.bll.PlaylistManager;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
@@ -16,13 +16,13 @@ import java.util.Comparator;
  */
 public class PlaylistModel {
 
-    private final IPlaylistManager playlistManager;
+    private final PlaylistManager playlistManager;
 
     private final ObservableList<Playlist> playlists = FXCollections.observableArrayList();
     private final ObjectProperty<Playlist> openPlaylist = new SimpleObjectProperty<>();
     private final ObservableList<Song> songsOnOpenPlaylist = FXCollections.observableArrayList();
 
-    public PlaylistModel(IPlaylistManager playlistManager) {
+    public PlaylistModel(PlaylistManager playlistManager) {
         this.playlistManager = playlistManager;
     }
 

@@ -61,6 +61,7 @@ public class SearchPopup extends StackPane {
     private final List<Row> rows = new ArrayList<>();
     private int selectedIndex = -1;
     private Node focusBeforeOpening;
+
     /**
      * @param background the app layout behind the popup; it is blurred while the popup is open
      */

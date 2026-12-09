@@ -23,7 +23,7 @@ import java.util.List;
  * the BLL managers. It contains no business rules itself: validation errors from
  * the managers (IllegalArgumentException) are thrown on to the controller.
  */
-public class LibraryModel implements ILibraryModel {
+public class LibraryModel {
     private final ObservableList<Song> Songs = FXCollections.observableArrayList();
     private final ObservableList<Artist> Artists = FXCollections.observableArrayList();
     private final ObservableList<Album> Albums = FXCollections.observableArrayList();
@@ -40,31 +40,21 @@ public class LibraryModel implements ILibraryModel {
         this.songManager = songManager;
     }
 
-    @Override
     public ObservableList<Song> getSongs() {
         return Songs;
     }
 
-    /**
-     * @return
-     */
-    @Override
+
     public ObservableList<Artist> getArtists() {
         return Artists;
     }
 
-    /**
-     * @return
-     */
-    @Override
+
     public ObservableList<Album> getAlbums() {
         return Albums;
     }
 
-    /**
-     * @return
-     */
-    @Override
+
     public ObservableList<Genre> getGenres() {
         return Genres;
     }
@@ -72,7 +62,7 @@ public class LibraryModel implements ILibraryModel {
     /**
      * Reloads artists, albums and genres from the database.
      */
-    @Override
+
     public void loadCatalog() throws Exception {
         Artists.setAll(artistManager.getAllArtists());
         Albums.setAll(albumManager.getAllAlbums());
@@ -82,7 +72,7 @@ public class LibraryModel implements ILibraryModel {
     /**
      * @throws Exception
      */
-    @Override
+
     public void showAllSongs() throws Exception {
         Songs.setAll(songManager.getSongs());
     }
@@ -92,7 +82,7 @@ public class LibraryModel implements ILibraryModel {
      *
      * @param found
      */
-    @Override
+
     public void showSongs(List<Song> found) {
         Songs.setAll(found);
     }
@@ -101,16 +91,12 @@ public class LibraryModel implements ILibraryModel {
      * @param artist
      * @throws Exception
      */
-    @Override
+
     public void showSongsByArtist(Artist artist) throws Exception {
         Songs.setAll(songManager.getSongsByArtist(artist));
     }
 
-    /**
-     * @param album
-     * @throws Exception
-     */
-    @Override
+
     public void showSongsByAlbum(Album album) throws Exception {
         Songs.setAll(songManager.getSongsByAlbum(album));
     }
@@ -119,7 +105,7 @@ public class LibraryModel implements ILibraryModel {
      * @param genre
      * @throws Exception
      */
-    @Override
+
     public void showSongsByGenre(Genre genre) throws Exception {
         Songs.setAll(songManager.getSongsByGenre(genre));
     }
@@ -129,7 +115,7 @@ public class LibraryModel implements ILibraryModel {
      *
      * @param artist
      */
-    @Override
+
     public int countSongsByArtist(Artist artist) throws Exception {
         return songManager.getSongsByArtist(artist).size();
     }
@@ -139,7 +125,7 @@ public class LibraryModel implements ILibraryModel {
      *
      * @param genre
      */
-    @Override
+
     public int countSongsByGenre(Genre genre) throws Exception {
         return songManager.getSongsByGenre(genre).size();
     }
@@ -153,7 +139,7 @@ public class LibraryModel implements ILibraryModel {
      * @param filePath
      * @throws Exception
      */
-    @Override
+
     public void createSong(String title, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath) throws Exception {
         songManager.createSong(title, artist, album, genres, length, filePath);
         showAllSongs();
@@ -170,7 +156,7 @@ public class LibraryModel implements ILibraryModel {
      * @param length
      * @param filePath
      */
-    @Override
+
     public void updateSong(Song song, String title, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath) throws Exception {
         Song updatedSong = new Song(song.getId(), title, artist, album, genres, length, filePath);
         songManager.updateSong(updatedSong);
@@ -181,7 +167,7 @@ public class LibraryModel implements ILibraryModel {
      * @param song
      * @throws Exception
      */
-    @Override
+
     public void deleteSong(Song song) throws Exception {
         songManager.deleteSong(song);
         showAllSongs();
@@ -191,7 +177,7 @@ public class LibraryModel implements ILibraryModel {
      * @param name
      * @throws Exception
      */
-    @Override
+
     public void createArtist(String name) throws Exception {
         artistManager.createArtist(name);
         loadCatalog();
@@ -202,7 +188,7 @@ public class LibraryModel implements ILibraryModel {
      * @param newName
      * @throws Exception
      */
-    @Override
+
     public void renameArtist(Artist artist, String newName) throws Exception {
         Artist updateArtist = new Artist(artist.getId(), newName);
         artistManager.updateArtist(updateArtist);
@@ -214,7 +200,7 @@ public class LibraryModel implements ILibraryModel {
      * @param artist
      * @throws Exception
      */
-    @Override
+
     public void deleteArtist(Artist artist) throws Exception {
         artistManager.deleteArtist(artist);
         loadCatalog();
@@ -225,7 +211,7 @@ public class LibraryModel implements ILibraryModel {
      * @param name
      * @throws Exception
      */
-    @Override
+
     public void createAlbum(String name) throws Exception {
         albumManager.createAlbum(name, new ArrayList<Genre>());
         loadCatalog();
@@ -236,7 +222,7 @@ public class LibraryModel implements ILibraryModel {
      * @param newName
      * @throws Exception
      */
-    @Override
+
     public void renameAlbum(Album album, String newName) throws Exception {
         Album updatedAlbum = new Album(album.getId(), newName, album.getGenres(), album.getSongs());
         albumManager.updateAlbum(updatedAlbum);
@@ -248,7 +234,7 @@ public class LibraryModel implements ILibraryModel {
      * @param album
      * @throws Exception
      */
-    @Override
+
     public void deleteAlbum(Album album) throws Exception {
         albumManager.deleteAlbum(album);
         loadCatalog();
@@ -259,7 +245,7 @@ public class LibraryModel implements ILibraryModel {
      * @param name
      * @throws Exception
      */
-    @Override
+
     public void createGenre(String name) throws Exception {
         genreManager.createGenre(name);
         loadCatalog();
@@ -270,7 +256,7 @@ public class LibraryModel implements ILibraryModel {
      * @param newName
      * @throws Exception
      */
-    @Override
+
     public void renameGenre(Genre genre, String newName) throws Exception {
         Genre updatedGenre = new Genre(genre.getId(), newName);
         genreManager.updateGenre(updatedGenre);
@@ -282,7 +268,7 @@ public class LibraryModel implements ILibraryModel {
      * @param genre
      * @throws Exception
      */
-    @Override
+
     public void deleteGenre(Genre genre) throws Exception {
         genreManager.deleteGenre(genre);
         loadCatalog();

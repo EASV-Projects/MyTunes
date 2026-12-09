@@ -3,7 +3,7 @@ package easvprojects.mytunes.gui.model;
 import easvprojects.mytunes.be.*;
 import easvprojects.mytunes.bll.AlbumManager;
 import easvprojects.mytunes.bll.ArtistManager;
-import easvprojects.mytunes.bll.IPlaylistManager;
+import easvprojects.mytunes.bll.PlaylistManager;
 import easvprojects.mytunes.bll.SongManager;
 
 import java.util.ArrayList;
@@ -22,10 +22,11 @@ public class SearchModel {
     private final SongManager songManager;
     private final ArtistManager artistManager;
     private final AlbumManager albumManager;
-    private final IPlaylistManager playlistManager;
+    private final PlaylistManager playlistManager;
     private final List<String> recentSearches = new ArrayList<>();
+
     public SearchModel(SongManager songManager, ArtistManager artistManager,
-                       AlbumManager albumManager, IPlaylistManager playlistManager) {
+                       AlbumManager albumManager, PlaylistManager playlistManager) {
         this.songManager = songManager;
         this.artistManager = artistManager;
         this.albumManager = albumManager;

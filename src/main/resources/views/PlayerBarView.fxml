@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ProgressBar?>
-<?import javafx.scene.control.Slider?>
-<?import javafx.scene.control.ToggleButton?>
-<?import javafx.scene.control.Tooltip?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-
 <!-- Player bar at the bottom: now playing, transport buttons, progress, repeat / shuffle, volume -->
-<HBox fx:id="root" styleClass="player-bar"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<HBox xmlns:fx="http://javafx.com/fxml/1" fx:id="root"
+      styleClass="player-bar" xmlns="http://javafx.com/javafx/21"
       fx:controller="easvprojects.mytunes.gui.controller.PlayerBarController">
 
     <HBox alignment="CENTER_LEFT" spacing="14.0" prefWidth="250.0" minWidth="200.0">
@@ -29,15 +20,25 @@
 
     <HBox alignment="CENTER" spacing="10.0">
         <Button fx:id="previousButton" styleClass="transport-button" onAction="#onPrevious">
-            <graphic><Region styleClass="icon,icon-previous"/></graphic>
-            <tooltip><Tooltip text="Previous"/></tooltip>
+            <graphic>
+                <Region styleClass="icon,icon-previous"/>
+            </graphic>
+            <tooltip>
+                <Tooltip text="Previous"/>
+            </tooltip>
         </Button>
         <Button fx:id="playPauseButton" styleClass="play-button" onAction="#onPlayPause">
-            <graphic><Region fx:id="playPauseIcon" styleClass="icon,icon-play"/></graphic>
+            <graphic>
+                <Region fx:id="playPauseIcon" styleClass="icon,icon-play"/>
+            </graphic>
         </Button>
         <Button fx:id="nextButton" styleClass="transport-button" onAction="#onNext">
-            <graphic><Region styleClass="icon,icon-next"/></graphic>
-            <tooltip><Tooltip text="Next"/></tooltip>
+            <graphic>
+                <Region styleClass="icon,icon-next"/>
+            </graphic>
+            <tooltip>
+                <Tooltip text="Next"/>
+            </tooltip>
         </Button>
     </HBox>
 
@@ -52,15 +53,25 @@
 
     <HBox alignment="CENTER_RIGHT" spacing="6.0">
         <ToggleButton fx:id="repeatToggle" styleClass="player-toggle">
-            <graphic><Region styleClass="icon,icon-repeat"/></graphic>
-            <tooltip><Tooltip text="Repeat song"/></tooltip>
+            <graphic>
+                <Region styleClass="icon,icon-repeat"/>
+            </graphic>
+            <tooltip>
+                <Tooltip text="Repeat song"/>
+            </tooltip>
         </ToggleButton>
         <ToggleButton fx:id="shuffleToggle" styleClass="player-toggle">
-            <graphic><Region styleClass="icon,icon-shuffle"/></graphic>
-            <tooltip><Tooltip text="Shuffle"/></tooltip>
+            <graphic>
+                <Region styleClass="icon,icon-shuffle"/>
+            </graphic>
+            <tooltip>
+                <Tooltip text="Shuffle"/>
+            </tooltip>
         </ToggleButton>
         <Region styleClass="icon,icon-volume,player-volume-icon">
-            <HBox.margin><Insets left="8.0"/></HBox.margin>
+            <HBox.margin>
+                <Insets left="8.0"/>
+            </HBox.margin>
         </Region>
         <StackPane prefWidth="96.0" maxWidth="96.0">
             <ProgressBar fx:id="volumeBar" styleClass="fill-bar" maxWidth="Infinity" progress="0.7"/>

@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  * <p>
  * The player bar binds to the properties here; it never touches MediaPlayer itself.
  */
-public class PlayerModel implements IPlayerModel {
+public class PlayerModel {
 
     /**
      * "Previous" restarts the current song if it has played longer than this.
@@ -52,42 +52,42 @@ public class PlayerModel implements IPlayerModel {
 
     // ---- Properties for the player bar to bind to ----
 
-    @Override
+
     public ReadOnlyObjectProperty<Song> currentSongProperty() {
         return currentSong;
     }
 
-    @Override
+
     public Song getCurrentSong() {
         return currentSong.get();
     }
 
-    @Override
+
     public ReadOnlyBooleanProperty playingProperty() {
         return playing;
     }
 
-    @Override
+
     public ReadOnlyObjectProperty<Duration> currentTimeProperty() {
         return currentTime;
     }
 
-    @Override
+
     public ReadOnlyObjectProperty<Duration> totalTimeProperty() {
         return totalTime;
     }
 
-    @Override
+
     public DoubleProperty volumeProperty() {
         return volume;
     }
 
-    @Override
+
     public BooleanProperty repeatProperty() {
         return repeat;
     }
 
-    @Override
+
     public BooleanProperty shuffleProperty() {
         return shuffle;
     }
@@ -95,7 +95,7 @@ public class PlayerModel implements IPlayerModel {
     /**
      * Called with a message when a song can't be played (missing file, unsupported format...).
      */
-    @Override
+
     public void setOnError(Consumer<String> handler) {
         this.errorHandler = handler;
     }
@@ -103,7 +103,6 @@ public class PlayerModel implements IPlayerModel {
     // ---- Controls ----
 
 
-    @Override
     public void playQueue(List<Song> songs, int startIndex) {
         if (songs == null || startIndex < 0 || startIndex >= songs.size()) {
             return;
@@ -116,7 +115,7 @@ public class PlayerModel implements IPlayerModel {
     /**
      * Pauses if playing, otherwise plays or resumes.
      */
-    @Override
+
     public void togglePlayPause() {
         if (player == null) {
             return;
@@ -128,7 +127,7 @@ public class PlayerModel implements IPlayerModel {
         }
     }
 
-    @Override
+
     public void next() {
         if (order.isEmpty()) {
             return;
@@ -144,7 +143,6 @@ public class PlayerModel implements IPlayerModel {
     }
 
 
-    @Override
     public void previous() {
         if (player == null) {
             return;
@@ -160,7 +158,7 @@ public class PlayerModel implements IPlayerModel {
     /**
      * Jumps to a point in the song, from 0.0 (start) to 1.0 (end).
      */
-    @Override
+
     public void seek(double fraction) {
         Duration total = totalTime.get();
         if (player == null || total == null || total.isUnknown() || total.lessThanOrEqualTo(Duration.ZERO)) {
@@ -170,7 +168,7 @@ public class PlayerModel implements IPlayerModel {
         player.seek(total.multiply(clamped));
     }
 
-    @Override
+
     public void stop() {
         release();
         queue = List.of();
@@ -182,7 +180,7 @@ public class PlayerModel implements IPlayerModel {
     /**
      * Releases the media player. Call when the app closes.
      */
-    @Override
+
     public void dispose() {
         stop();
     }

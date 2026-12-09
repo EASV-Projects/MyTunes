@@ -1,23 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
-
 
 <!-- Browse page: artists, albums or genres shown as tiles -->
-<VBox fx:id="root" styleClass="page"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:id="root"
+      styleClass="page" xmlns="http://javafx.com/javafx/21"
       fx:controller="easvprojects.mytunes.gui.controller.BrowseController">
 
     <HBox alignment="BOTTOM_LEFT" spacing="12.0">
-        <padding><Insets top="8.0"/></padding>
+        <padding>
+            <Insets top="8.0"/>
+        </padding>
         <VBox spacing="2.0" HBox.hgrow="ALWAYS">
             <Label fx:id="browseHeading" styleClass="hero-title" text="Artists"/>
             <Label fx:id="browseCaption" styleClass="section-caption"/>
         </VBox>
         <Button fx:id="browseAddButton" styleClass="outline-button" text="NEW" onAction="#onBrowseAdd">
-            <graphic><Region styleClass="icon,icon-small,icon-add"/></graphic>
+            <graphic>
+                <Region styleClass="icon,icon-small,icon-add"/>
+            </graphic>
         </Button>
     </HBox>
 

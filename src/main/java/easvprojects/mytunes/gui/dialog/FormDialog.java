@@ -19,6 +19,7 @@ public abstract class FormDialog extends Dialog<Boolean> {
 
     private final ButtonType saveButtonType;
     private final Label errorLabel = new Label();
+
     protected FormDialog(Window owner, String header, String saveText) {
         initOwner(owner);
         setTitle("MyTunes");

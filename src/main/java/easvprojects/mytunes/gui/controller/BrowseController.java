@@ -4,7 +4,7 @@ import easvprojects.mytunes.be.Album;
 import easvprojects.mytunes.be.Artist;
 import easvprojects.mytunes.be.Genre;
 import easvprojects.mytunes.gui.dialog.NameDialog;
-import easvprojects.mytunes.gui.model.ILibraryModel;
+import easvprojects.mytunes.gui.model.LibraryModel;
 import easvprojects.mytunes.gui.util.Avatars;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -26,7 +26,7 @@ import java.util.Locale;
  * including creating, renaming and deleting them.
  */
 public class BrowseController extends BaseController {
-    private final ILibraryModel libraryModel;
+    private final LibraryModel libraryModel;
     private BrowseKind browseKind;
     private Navigator navigator;
 
@@ -44,7 +44,7 @@ public class BrowseController extends BaseController {
     @FXML
     private Label browseEmptyLabel;
 
-    public BrowseController(ILibraryModel libraryModel) {
+    public BrowseController(LibraryModel libraryModel) {
         this.libraryModel = libraryModel;
     }
 

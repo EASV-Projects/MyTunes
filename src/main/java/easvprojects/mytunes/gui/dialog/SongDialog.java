@@ -41,6 +41,7 @@ public class SongDialog extends FormDialog {
     private final TextField lengthField = new TextField();
     private int durationSeconds;
     private MediaPlayer probe;
+
     public SongDialog(Window owner, Song song, List<Artist> artists, List<Album> albums, List<Genre> genres, SaveAction<SongInput> saveAction) {
         super(owner, song == null ? "Add song" : "Edit song", song == null ? "Create" : "Save");
 
