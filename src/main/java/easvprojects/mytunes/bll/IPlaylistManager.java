@@ -114,4 +114,11 @@ public interface IPlaylistManager {
      */
     void removeSongFromPlaylist(Playlist playlist, int position) throws Exception;
 
+    /**
+     * Deletes a playlist. The songs on it are not deleted.
+     *
+     * @throws IllegalArgumentException if the playlist is null
+     */
+    void deletePlaylist(Playlist playlist) throws Exception;
+
 }

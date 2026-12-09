@@ -62,13 +62,13 @@ public class Main extends Application {
         AlbumManager albumManager = new AlbumManager(db);
         PlaylistManager playlistManager = new PlaylistManager(db);
 
-        LibraryModel library = new LibraryModel(songManager, artistManager, albumManager, new GenreManager(db));
+        LibraryModel library = new LibraryModel(artistManager, albumManager, new GenreManager(db), songManager);
         PlaylistModel playlists = new PlaylistModel(playlistManager);
         SearchModel search = new SearchModel(songManager, artistManager, albumManager, playlistManager);
 
         FXMLLoader loader = new FXMLLoader(Main.class.getResource(MAIN_VIEW));
         // Also used for the views MainView includes (sidebar, song list, browse page, player bar)
-        loader.setControllerFactory(new ControllerFactory(library, playlists, search, player));
+        loader.setControllerFactory(new ControllerFactory(library, player, playlists, search));
         return new Scene(loader.load(), 1280, 800);
     }
 }

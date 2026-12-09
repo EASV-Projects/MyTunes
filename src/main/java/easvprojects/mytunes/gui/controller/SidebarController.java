@@ -43,16 +43,6 @@ public class SidebarController extends BaseController {
         this.navigator = navigator;
     }
 
-    public void initialize(){
-        playlistList.setItems(playlistModel.getPlaylists());
-        run("Could not load playlists", () -> playlistModel.loadPlaylists());
-    }
-
-    @Override
-    protected Node rootNode() {
-        return root;
-    }
-
     @FXML
     private void initialize() {
         playlistList.setItems(playlists.getPlaylists());
@@ -64,6 +54,14 @@ public class SidebarController extends BaseController {
             }
         });
     }
+
+
+    @Override
+    protected Node rootNode() {
+        return root;
+    }
+
+
 
     // ================================================================ navigation buttons
 

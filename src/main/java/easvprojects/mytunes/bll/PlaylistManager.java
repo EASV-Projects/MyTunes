@@ -195,6 +195,7 @@ public class PlaylistManager implements IPlaylistManager {
         playlistDAO.removeSongFromPlaylist(playlist, position);
     }
 
+    @Override
     public void deletePlaylist(Playlist playlist) throws Exception {
         Validation.requireNonNull(playlist, "Playlist");
         playlistDAO.deletePlaylist(playlist.getId());
