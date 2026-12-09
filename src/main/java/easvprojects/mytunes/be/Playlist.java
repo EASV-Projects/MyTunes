@@ -16,6 +16,7 @@ public class Playlist {
         this.songs = songs;
     }
 
+    public int getId() {
         return this.id;
     }
 
