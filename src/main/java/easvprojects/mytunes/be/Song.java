@@ -1,19 +1,19 @@
 package easvprojects.mytunes.be;
 
 import java.nio.file.Path;
-import java.util.List;
 import java.time.Duration;
+import java.util.List;
 
 public class Song {
-    private int id;
-    private String name;
-    private Artist artist;
-    private Album album;
-    private List<Genre> genres;
-    private Duration length;
-    private Path filePath;
+    private final int id;
+    private final String name;
+    private final Artist artist;
+    private final Album album;
+    private final List<Genre> genres;
+    private final Duration length;
+    private final Path filePath;
 
-    public Song(int id, String name, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath){
+    public Song(int id, String name, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath) {
         this.id = id;
         this.name = name;
         this.artist = artist;
@@ -23,25 +23,31 @@ public class Song {
         this.filePath = filePath;
     }
 
-    public int getId(){
+    public int getId() {
         return id;
     }
-    public String getName(){
+
+    public String getName() {
         return name;
     }
+
     public Artist getArtist() {
         return artist;
     }
-    public Album getAlbum(){
+
+    public Album getAlbum() {
         return album;
     }
+
     public List<Genre> getGenres() {
         return genres;
     }
-    public Duration getLength(){
+
+    public Duration getLength() {
         return length;
     }
-    public Path getFilePath(){
+
+    public Path getFilePath() {
         return filePath;
     }
 

@@ -20,19 +20,11 @@ import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.*;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.util.Duration;
 
 import java.util.ArrayList;
@@ -50,47 +42,25 @@ import java.util.List;
  */
 public class SearchPopup extends StackPane {
 
-    /** What to do when the user opens a result. */
-    public interface Listener {
-        void playSong(List<Song> songs, int index);
-
-        void openArtist(Artist artist);
-
-        void openAlbum(Album album);
-
-        void openPlaylist(Playlist playlist);
-
-        /** Show every song matching the query in the main song list. */
-        void showAllSongs(String query);
-
-        void searchFailed(Exception e);
-    }
-
-    /** A shortcut shown under "Quick actions", e.g. "Add song". */
-    public record QuickAction(String label, String icon, String shortcut, Runnable action) {
-    }
-
     private static final PseudoClass SELECTED = PseudoClass.getPseudoClass("selected");
     private static final int MAX_PER_GROUP = 5;
     private static final double AVATAR_SIZE = 30;
-
     private final SearchModel model;
     private final Node background;
     private final Listener listener;
     private final List<QuickAction> quickActions;
-
     private final VBox card = new VBox();
     private final TextField input = new TextField();
     private final ToggleGroup categoryGroup = new ToggleGroup();
     private final VBox resultsBox = new VBox();
     private final ScrollPane scroll = new ScrollPane(resultsBox);
     private final PauseTransition debounce = new PauseTransition(Duration.millis(120));
-
-    /** The rows that can be selected, in screen order. */
+    /**
+     * The rows that can be selected, in screen order.
+     */
     private final List<Row> rows = new ArrayList<>();
     private int selectedIndex = -1;
     private Node focusBeforeOpening;
-
     /**
      * @param background the app layout behind the popup; it is blurred while the popup is open
      */
@@ -122,13 +92,58 @@ public class SearchPopup extends StackPane {
         input.addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
     }
 
+    private static String songDetails(Song song) {
+        String artist = song.getArtist() == null ? "Unknown artist" : song.getArtist().getName();
+        return song.getAlbum() == null ? artist : artist + " · " + song.getAlbum().getName();
+    }
+
+    private static Node iconBox(String icon) {
+        Region graphic = Theme.icon(icon);
+        graphic.getStyleClass().add("icon-small");
+        StackPane box = new StackPane(graphic);
+        box.getStyleClass().add("search-icon-box");
+        box.setMinSize(AVATAR_SIZE, AVATAR_SIZE);
+        box.setMaxSize(AVATAR_SIZE, AVATAR_SIZE);
+        return box;
+    }
+
     // ================================================================ open / close
+
+    private static Label meta(String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("search-row-meta");
+        return label;
+    }
+
+    private static Label keyHint(String key) {
+        Label label = new Label(key);
+        label.getStyleClass().add("kbd");
+        return label;
+    }
+
+    private static Node hint(String key, String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("search-footer-text");
+        HBox hint = new HBox(6, keyHint(key), label);
+        hint.setAlignment(Pos.CENTER_LEFT);
+        return hint;
+    }
+
+    private static Region divider() {
+        Region line = new Region();
+        line.getStyleClass().add("search-divider");
+        return line;
+    }
+
+    // ================================================================ layout
 
     public boolean isShowing() {
         return isVisible();
     }
 
-    /** Opens the popup with an empty search box. */
+    /**
+     * Opens the popup with an empty search box.
+     */
     public void show() {
         if (isShowing()) {
             input.requestFocus();
@@ -169,8 +184,6 @@ public class SearchPopup extends StackPane {
         new ParallelTransition(fade, scale).play();
     }
 
-    // ================================================================ layout
-
     private Node createHeader() {
         input.getStyleClass().add("search-input");
         input.setPromptText("Search songs, artists, albums or playlists…");
@@ -181,6 +194,8 @@ public class SearchPopup extends StackPane {
         header.setAlignment(Pos.CENTER_LEFT);
         return header;
     }
+
+    // ================================================================ results
 
     private Node createChips() {
         Label lookingFor = new Label("I'm looking for…");
@@ -244,14 +259,14 @@ public class SearchPopup extends StackPane {
         return footer;
     }
 
-    // ================================================================ results
-
     private Category selectedCategory() {
         return categoryGroup.getSelectedToggle() == null
                 ? Category.ALL : (Category) categoryGroup.getSelectedToggle().getUserData();
     }
 
-    /** Rebuilds the list for the current text and category. */
+    /**
+     * Rebuilds the list for the current text and category.
+     */
     private void refresh() {
         rows.clear();
         resultsBox.getChildren().clear();
@@ -270,7 +285,11 @@ public class SearchPopup extends StackPane {
         scroll.setVvalue(0);
     }
 
-    /** Before typing: recent searches and quick actions. */
+    // ================================================================ rows
+
+    /**
+     * Before typing: recent searches and quick actions.
+     */
     private void showStartPage() {
         List<String> recent = model.getRecentSearches();
         if (!recent.isEmpty()) {
@@ -355,14 +374,14 @@ public class SearchPopup extends StackPane {
         }
     }
 
-    /** Remembers the search, closes the popup and runs what the result does. */
+    /**
+     * Remembers the search, closes the popup and runs what the result does.
+     */
     private void open(String query, Runnable action) {
         model.rememberSearch(query);
         hide();
         action.run();
     }
-
-    // ================================================================ rows
 
     private void addSection(String title, int count) {
         Label label = new Label(title);
@@ -417,6 +436,8 @@ public class SearchPopup extends StackPane {
         resultsBox.getChildren().add(box);
     }
 
+    // ================================================================ small pieces
+
     private void select(int index) {
         if (selectedIndex >= 0 && selectedIndex < rows.size()) {
             rows.get(selectedIndex).node().pseudoClassStateChanged(SELECTED, false);
@@ -452,7 +473,9 @@ public class SearchPopup extends StackPane {
         scrollIntoView(rows.get(selectedIndex).node());
     }
 
-    /** Scrolls just enough to show the selected row. */
+    /**
+     * Scrolls just enough to show the selected row.
+     */
     private void scrollIntoView(Node node) {
         double contentHeight = resultsBox.getBoundsInLocal().getHeight();
         double viewportHeight = scroll.getViewportBounds().getHeight();
@@ -468,50 +491,35 @@ public class SearchPopup extends StackPane {
         }
     }
 
-    // ================================================================ small pieces
+    /**
+     * What to do when the user opens a result.
+     */
+    public interface Listener {
+        void playSong(List<Song> songs, int index);
 
-    private static String songDetails(Song song) {
-        String artist = song.getArtist() == null ? "Unknown artist" : song.getArtist().getName();
-        return song.getAlbum() == null ? artist : artist + " · " + song.getAlbum().getName();
+        void openArtist(Artist artist);
+
+        void openAlbum(Album album);
+
+        void openPlaylist(Playlist playlist);
+
+        /**
+         * Show every song matching the query in the main song list.
+         */
+        void showAllSongs(String query);
+
+        void searchFailed(Exception e);
     }
 
-    private static Node iconBox(String icon) {
-        Region graphic = Theme.icon(icon);
-        graphic.getStyleClass().add("icon-small");
-        StackPane box = new StackPane(graphic);
-        box.getStyleClass().add("search-icon-box");
-        box.setMinSize(AVATAR_SIZE, AVATAR_SIZE);
-        box.setMaxSize(AVATAR_SIZE, AVATAR_SIZE);
-        return box;
+    /**
+     * A shortcut shown under "Quick actions", e.g. "Add song".
+     */
+    public record QuickAction(String label, String icon, String shortcut, Runnable action) {
     }
 
-    private static Label meta(String text) {
-        Label label = new Label(text);
-        label.getStyleClass().add("search-row-meta");
-        return label;
-    }
-
-    private static Label keyHint(String key) {
-        Label label = new Label(key);
-        label.getStyleClass().add("kbd");
-        return label;
-    }
-
-    private static Node hint(String key, String text) {
-        Label label = new Label(text);
-        label.getStyleClass().add("search-footer-text");
-        HBox hint = new HBox(6, keyHint(key), label);
-        hint.setAlignment(Pos.CENTER_LEFT);
-        return hint;
-    }
-
-    private static Region divider() {
-        Region line = new Region();
-        line.getStyleClass().add("search-divider");
-        return line;
-    }
-
-    /** One selectable line in the results. */
+    /**
+     * One selectable line in the results.
+     */
     private record Row(HBox node, Runnable action) {
     }
 }

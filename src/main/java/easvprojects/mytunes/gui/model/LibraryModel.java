@@ -33,7 +33,7 @@ public class LibraryModel implements ILibraryModel {
     private final GenreManager genreManager;
     private final SongManager songManager;
 
-    public LibraryModel(ArtistManager artistManager, AlbumManager albumManager, GenreManager genreManager, SongManager songManager){
+    public LibraryModel(ArtistManager artistManager, AlbumManager albumManager, GenreManager genreManager, SongManager songManager) {
         this.artistManager = artistManager;
         this.albumManager = albumManager;
         this.genreManager = genreManager;
@@ -154,7 +154,7 @@ public class LibraryModel implements ILibraryModel {
      * @throws Exception
      */
     @Override
-    public void createSong(String title, Artist artist, Album album, List<Genre> genres,  Duration length, Path filePath) throws Exception {
+    public void createSong(String title, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath) throws Exception {
         songManager.createSong(title, artist, album, genres, length, filePath);
         showAllSongs();
     }

@@ -18,7 +18,7 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
     private final PlaylistModel playlist;
     private final SearchModel search;
 
-    public ControllerFactory(LibraryModel library, PlayerModel player, PlaylistModel playlist, SearchModel search ){
+    public ControllerFactory(LibraryModel library, PlayerModel player, PlaylistModel playlist, SearchModel search) {
         this.library = library;
         this.player = player;
         this.playlist = playlist;
@@ -27,19 +27,19 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
 
     @Override
     public Object call(Class<?> controllerClass) {
-        if(controllerClass == SongListController.class) {
+        if (controllerClass == SongListController.class) {
             return new SongListController(library, playlist, player);
         }
-        if(controllerClass == PlayerBarController.class){
+        if (controllerClass == PlayerBarController.class) {
             return new PlayerBarController(player);
         }
-        if(controllerClass == SidebarController.class){
+        if (controllerClass == SidebarController.class) {
             return new SidebarController(playlist);
         }
-        if(controllerClass == BrowseController.class){
+        if (controllerClass == BrowseController.class) {
             return new BrowseController(library);
         }
-        if(controllerClass == MainController.class){
+        if (controllerClass == MainController.class) {
             return new MainController(library, playlist, search, player);
         }
         throw new IllegalArgumentException("Unknown controller: " + controllerClass.getName());

@@ -2,14 +2,7 @@ package easvprojects.mytunes.gui.model;
 
 import easvprojects.mytunes.be.Song;
 import javafx.application.Platform;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.DoubleProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.ReadOnlyBooleanProperty;
-import javafx.beans.property.ReadOnlyObjectProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleDoubleProperty;
-import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.*;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.util.Duration;
@@ -28,7 +21,9 @@ import java.util.function.Consumer;
  */
 public class PlayerModel implements IPlayerModel {
 
-    /** "Previous" restarts the current song if it has played longer than this. */
+    /**
+     * "Previous" restarts the current song if it has played longer than this.
+     */
     private static final Duration RESTART_THRESHOLD = Duration.seconds(3);
 
     private final ObjectProperty<Song> currentSong = new SimpleObjectProperty<>();
@@ -96,7 +91,10 @@ public class PlayerModel implements IPlayerModel {
     public BooleanProperty shuffleProperty() {
         return shuffle;
     }
-    /** Called with a message when a song can't be played (missing file, unsupported format...). */
+
+    /**
+     * Called with a message when a song can't be played (missing file, unsupported format...).
+     */
     @Override
     public void setOnError(Consumer<String> handler) {
         this.errorHandler = handler;
@@ -115,7 +113,9 @@ public class PlayerModel implements IPlayerModel {
         load(queue.get(order.get(pos)));
     }
 
-    /** Pauses if playing, otherwise plays or resumes. */
+    /**
+     * Pauses if playing, otherwise plays or resumes.
+     */
     @Override
     public void togglePlayPause() {
         if (player == null) {
@@ -157,7 +157,9 @@ public class PlayerModel implements IPlayerModel {
         }
     }
 
-    /** Jumps to a point in the song, from 0.0 (start) to 1.0 (end). */
+    /**
+     * Jumps to a point in the song, from 0.0 (start) to 1.0 (end).
+     */
     @Override
     public void seek(double fraction) {
         Duration total = totalTime.get();
@@ -177,7 +179,9 @@ public class PlayerModel implements IPlayerModel {
         currentSong.set(null);
     }
 
-    /** Releases the media player. Call when the app closes. */
+    /**
+     * Releases the media player. Call when the app closes.
+     */
     @Override
     public void dispose() {
         stop();
@@ -262,7 +266,9 @@ public class PlayerModel implements IPlayerModel {
         }
     }
 
-    /** Moves on to the next song, or stops at the end of the queue. */
+    /**
+     * Moves on to the next song, or stops at the end of the queue.
+     */
     private void songEnded() {
         if (hasNext() || repeat.get()) {
             next();

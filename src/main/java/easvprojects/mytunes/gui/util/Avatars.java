@@ -20,13 +20,17 @@ public final class Avatars {
             {"#14b8a6", "#84cc16"},
     };
 
-    /** Number of hero-N gradient classes in theme.css. */
+    /**
+     * Number of hero-N gradient classes in theme.css.
+     */
     private static final int HERO_STYLES = 4;
 
     private Avatars() {
     }
 
-    /** Creates a round avatar of the given size for {@code name}. */
+    /**
+     * Creates a round avatar of the given size for {@code name}.
+     */
     public static StackPane circle(String name, double size) {
         StackPane avatar = new StackPane();
         avatar.setMinSize(size, size);
@@ -38,19 +42,25 @@ public final class Avatars {
         return avatar;
     }
 
-    /** Re-colours an existing avatar for a new name (used by the player bar). */
+    /**
+     * Re-colours an existing avatar for a new name (used by the player bar).
+     */
     public static void update(StackPane avatar, String name) {
         double size = avatar.getPrefWidth();
         avatar.getChildren().setAll(createInitialsLabel(name, size));
         paint(avatar, name, size);
     }
 
-    /** Returns the CSS class (hero-0 ... hero-3) for a banner about {@code name}. */
+    /**
+     * Returns the CSS class (hero-0 ... hero-3) for a banner about {@code name}.
+     */
     public static String heroStyleClass(String name) {
         return "hero-" + Math.floorMod(safe(name).hashCode(), HERO_STYLES);
     }
 
-    /** Returns up to two initials, e.g. "Abbey Road" gives "AR". */
+    /**
+     * Returns up to two initials, e.g. "Abbey Road" gives "AR".
+     */
     public static String initials(String name) {
         String[] words = safe(name).trim().split("\\s+");
         StringBuilder initials = new StringBuilder();

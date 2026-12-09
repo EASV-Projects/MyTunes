@@ -1,16 +1,15 @@
 package easvprojects.mytunes.dal.db;
-import easvprojects.mytunes.util.DataAccessException;
-
-import easvprojects.mytunes.dal.IDBConnector;
 
 import easvprojects.mytunes.be.*;
+import easvprojects.mytunes.dal.IDBConnector;
 import easvprojects.mytunes.dal.ISongDAO;
+import easvprojects.mytunes.util.DataAccessException;
 
+import java.nio.file.Path;
 import java.sql.*;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.time.Duration;
-import java.nio.file.Path;
 
 public class SongDAO implements ISongDAO {
 
@@ -94,8 +93,8 @@ public class SongDAO implements ISongDAO {
              PreparedStatement ps = c.prepareStatement(SELECT_ALL_SONGS)) {
             return readSongs(c, ps);
         } catch (SQLException e) {
-        throw new DataAccessException("Could not retrieve songs.", e);
-    }
+            throw new DataAccessException("Could not retrieve songs.", e);
+        }
     }
 
     @Override
@@ -147,7 +146,7 @@ public class SongDAO implements ISongDAO {
         return getSongsWhereIdIs(SELECT_SONGS_ON_PLAYLIST, playlistId);
     }
 
-    List<Song> getFavoriteSongs() throws Exception{
+    List<Song> getFavoriteSongs() throws Exception {
         try (Connection c = dbConnector.getConnection();
              PreparedStatement ps = c.prepareStatement(SELECT_FAVORITE_SONGS_ON_PLAYLIST)) {
             return readSongs(c, ps);

@@ -2,21 +2,22 @@ package easvprojects.mytunes.be;
 
 public class Genre {
     private int id;
-    private String name;
+    private final String name;
 
-    public Genre(String name){
+    public Genre(String name) {
         this.name = name;
     }
 
-    public Genre(int id, String name){
+    public Genre(int id, String name) {
         this.id = id;
         this.name = name;
     }
 
-    public int getId(){
+    public int getId() {
         return id;
     }
-    public String getName(){
+
+    public String getName() {
         return name;
     }
 

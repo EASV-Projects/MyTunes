@@ -1,10 +1,10 @@
 package easvprojects.mytunes.dal.db;
 
-import easvprojects.mytunes.dal.IDBConnector;
-
 import easvprojects.mytunes.be.Artist;
 import easvprojects.mytunes.dal.IArtistDAO;
+import easvprojects.mytunes.dal.IDBConnector;
 import easvprojects.mytunes.util.DataAccessException;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -46,8 +46,7 @@ public class ArtistDAO implements IArtistDAO {
              PreparedStatement ps = c.prepareStatement(INSERT_ARTIST)) {
             ps.setString(1, artist.getName());
             ps.executeUpdate();
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not insert the artist.", e);
         }
     }
@@ -64,8 +63,7 @@ public class ArtistDAO implements IArtistDAO {
              PreparedStatement ps = c.prepareStatement(SELECT_ALL_ARTISTS);
              ResultSet rs = ps.executeQuery()) {
             return readArtists(rs);
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not retrieve artists.", e);
         }
     }
@@ -85,8 +83,7 @@ public class ArtistDAO implements IArtistDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 return readArtists(rs);
             }
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not retrieve artist.", e);
         }
     }
@@ -106,8 +103,7 @@ public class ArtistDAO implements IArtistDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? readArtist(rs) : null;
             }
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not retrieve artist.", e);
         }
     }
@@ -125,8 +121,7 @@ public class ArtistDAO implements IArtistDAO {
             ps.setString(1, artist.getName());
             ps.setInt(2, artist.getId());
             ps.executeUpdate();
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not update the artist.", e);
         }
     }
@@ -144,18 +139,21 @@ public class ArtistDAO implements IArtistDAO {
              PreparedStatement ps = c.prepareStatement(DELETE_ARTIST)) {
             ps.setInt(1, id);
             ps.executeUpdate();
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not remove the artist.", e);
         }
     }
 
-    /** Turns the current row of {@code rs} into an Artist. */
+    /**
+     * Turns the current row of {@code rs} into an Artist.
+     */
     private Artist readArtist(ResultSet rs) throws SQLException {
         return new Artist(rs.getInt("id"), rs.getString("name"));
     }
 
-    /** Turns every remaining row of {@code rs} into an Artist. */
+    /**
+     * Turns every remaining row of {@code rs} into an Artist.
+     */
     private List<Artist> readArtists(ResultSet rs) throws SQLException {
         List<Artist> artists = new ArrayList<>();
         while (rs.next()) {

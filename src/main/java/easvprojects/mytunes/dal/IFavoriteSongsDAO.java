@@ -16,5 +16,4 @@ public interface IFavoriteSongsDAO {
     boolean isFavoriteSong(Song song) throws Exception;
 
 
-
 }

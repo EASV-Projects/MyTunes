@@ -1,8 +1,7 @@
 package easvprojects.mytunes.dal.db;
 
-import easvprojects.mytunes.dal.IDBConnector;
-
 import easvprojects.mytunes.be.Genre;
+import easvprojects.mytunes.dal.IDBConnector;
 import easvprojects.mytunes.dal.IGenreDAO;
 import easvprojects.mytunes.util.DataAccessException;
 
@@ -39,8 +38,7 @@ public class GenreDAO implements IGenreDAO {
              PreparedStatement ps = c.prepareStatement(INSERT_GENRE)) {
             ps.setString(1, genre.getName());
             ps.executeUpdate();
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not insert the genre.", e);
         }
 
@@ -52,8 +50,7 @@ public class GenreDAO implements IGenreDAO {
              PreparedStatement ps = c.prepareStatement(SELECT_ALL_GENRES);
              ResultSet rs = ps.executeQuery()) {
             return readGenres(rs);
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not retrieve genres.", e);
         }
     }
@@ -66,8 +63,7 @@ public class GenreDAO implements IGenreDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 return readGenres(rs);
             }
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not search for genres.", e);
         }
     }
@@ -79,8 +75,7 @@ public class GenreDAO implements IGenreDAO {
             ps.setString(1, genre.getName());
             ps.setInt(2, genre.getId());
             ps.executeUpdate();
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not update the genre.", e);
         }
     }
@@ -91,13 +86,14 @@ public class GenreDAO implements IGenreDAO {
              PreparedStatement ps = c.prepareStatement(DELETE_GENRE)) {
             ps.setInt(1, id);
             ps.executeUpdate();
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not remove the genre.", e);
         }
     }
 
-    /** Turns every remaining row of {@code rs} into a Genre. */
+    /**
+     * Turns every remaining row of {@code rs} into a Genre.
+     */
     private List<Genre> readGenres(ResultSet rs) throws SQLException {
         List<Genre> genres = new ArrayList<>();
         while (rs.next()) {

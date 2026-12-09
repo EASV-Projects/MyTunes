@@ -13,10 +13,26 @@ import javafx.stage.Window;
  */
 abstract class BaseController {
 
-    /** The root node of this controller's view, used to find the window for dialogs. */
+    /**
+     * Shows or hides a node, and takes it out of the layout while hidden.
+     */
+    protected static void setShown(Node node, boolean shown) {
+        node.setVisible(shown);
+        node.setManaged(shown);
+    }
+
+    protected static String songCount(int count) {
+        return count == 1 ? "1 song" : count + " songs";
+    }
+
+    /**
+     * The root node of this controller's view, used to find the window for dialogs.
+     */
     protected abstract Node rootNode();
 
-    /** Runs an action and shows any exception to the user. */
+    /**
+     * Runs an action and shows any exception to the user.
+     */
     protected void run(String failureHeader, Action action) {
         try {
             action.run();
@@ -27,7 +43,9 @@ abstract class BaseController {
         }
     }
 
-    /** Asks before deleting something. */
+    /**
+     * Asks before deleting something.
+     */
     protected boolean confirmDelete(String name, String consequence) {
         return Alerts.confirm(window(), "Delete “" + name + "”?",
                 consequence + "\nThis can't be undone.", "Delete");
@@ -36,15 +54,5 @@ abstract class BaseController {
     protected Window window() {
         Node root = rootNode();
         return root == null || root.getScene() == null ? null : root.getScene().getWindow();
-    }
-
-    /** Shows or hides a node, and takes it out of the layout while hidden. */
-    protected static void setShown(Node node, boolean shown) {
-        node.setVisible(shown);
-        node.setManaged(shown);
-    }
-
-    protected static String songCount(int count) {
-        return count == 1 ? "1 song" : count + " songs";
     }
 }

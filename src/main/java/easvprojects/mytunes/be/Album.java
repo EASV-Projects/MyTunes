@@ -3,10 +3,10 @@ package easvprojects.mytunes.be;
 import java.util.List;
 
 public class Album {
-    private int id;
-    private String name;
-    private List<Genre> genres;
-    private List<Song> songs;
+    private final int id;
+    private final String name;
+    private final List<Genre> genres;
+    private final List<Song> songs;
 
     public Album(int id, String name, List<Genre> genre, List<Song> songs) {
         this.id = id;

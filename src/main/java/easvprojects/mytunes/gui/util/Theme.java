@@ -12,13 +12,17 @@ import java.util.Objects;
  */
 public final class Theme {
 
-    /** URL of theme.css, ready to add to a Scene or DialogPane. */
+    /**
+     * URL of theme.css, ready to add to a Scene or DialogPane.
+     */
     public static final String STYLESHEET = load("/css/theme.css");
 
     private Theme() {
     }
 
-    /** Styles a dialog with the app theme. */
+    /**
+     * Styles a dialog with the app theme.
+     */
     public static void apply(Dialog<?> dialog) {
         dialog.getDialogPane().getStylesheets().add(STYLESHEET);
     }

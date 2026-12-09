@@ -2,10 +2,9 @@
 package easvprojects.mytunes.bll;
 
 import easvprojects.mytunes.be.*;
-import easvprojects.mytunes.dal.ISongDAO;
 import easvprojects.mytunes.dal.IDBConnector;
+import easvprojects.mytunes.dal.ISongDAO;
 import easvprojects.mytunes.dal.db.SongDAO;
-import easvprojects.mytunes.be.SongFilter;
 
 import java.nio.file.Path;
 import java.time.Duration;
@@ -13,7 +12,7 @@ import java.util.List;
 
 public class SongManager {
 
-    private ISongDAO songDAO;
+    private final ISongDAO songDAO;
 
     // Constructor using database connector
     public SongManager(IDBConnector db) {
@@ -56,15 +55,15 @@ public class SongManager {
     // Insert a new song
     public void createSong(String title, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath) throws Exception {
 
-            Validation.requireText(title, "Title");
-            Validation.requireNonNull(artist, "Artist");
-            Validation.requireNonNull(album, "Album");
-            Validation.requireNonNull(genres, "Genres");
-            Validation.requireNonNull(length, "Length");
-            Validation.requireNonNull(filePath, "File path");
+        Validation.requireText(title, "Title");
+        Validation.requireNonNull(artist, "Artist");
+        Validation.requireNonNull(album, "Album");
+        Validation.requireNonNull(genres, "Genres");
+        Validation.requireNonNull(length, "Length");
+        Validation.requireNonNull(filePath, "File path");
 
-            Song song = new Song(0, title, artist, album, genres, length, filePath);
-            songDAO.insertSong(song);
+        Song song = new Song(0, title, artist, album, genres, length, filePath);
+        songDAO.insertSong(song);
 
     }
 
@@ -85,7 +84,7 @@ public class SongManager {
     }
 
     //Get song
-    public Song getSongById(int id) throws Exception{
+    public Song getSongById(int id) throws Exception {
         Validation.requireNonNull(id, "ID");
         return songDAO.getSongById(id);
     }

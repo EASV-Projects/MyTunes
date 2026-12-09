@@ -1,10 +1,6 @@
 package easvprojects.mytunes.gui.controller;
 
-import easvprojects.mytunes.be.Album;
-import easvprojects.mytunes.be.Artist;
-import easvprojects.mytunes.be.Genre;
-import easvprojects.mytunes.be.Playlist;
-import easvprojects.mytunes.be.Song;
+import easvprojects.mytunes.be.*;
 import easvprojects.mytunes.gui.control.SearchPopup;
 import easvprojects.mytunes.gui.model.LibraryModel;
 import easvprojects.mytunes.gui.model.PlayerModel;
@@ -41,17 +37,25 @@ public class MainController extends BaseController implements Navigator {
     private final SearchModel search;
     private final PlayerModel player;
 
-    @FXML private StackPane root;
-    @FXML private BorderPane appLayout;
+    @FXML
+    private StackPane root;
+    @FXML
+    private BorderPane appLayout;
 
     // The included views (fx:include fx:id="songList") ...
-    @FXML private Node songList;
-    @FXML private Node browse;
+    @FXML
+    private Node songList;
+    @FXML
+    private Node browse;
     // ... and their controllers, injected by FXMLLoader as fx:id + "Controller"
-    @FXML private SidebarController sidebarController;
-    @FXML private SongListController songListController;
-    @FXML private BrowseController browseController;
-    @FXML private PlayerBarController playerBarController;
+    @FXML
+    private SidebarController sidebarController;
+    @FXML
+    private SongListController songListController;
+    @FXML
+    private BrowseController browseController;
+    @FXML
+    private PlayerBarController playerBarController;
 
     private SearchPopup searchPopup;
 
@@ -130,7 +134,9 @@ public class MainController extends BaseController implements Navigator {
         root.getChildren().add(searchPopup);
     }
 
-    /** Keyboard shortcuts for the whole window. They need the scene, which exists a bit later. */
+    /**
+     * Keyboard shortcuts for the whole window. They need the scene, which exists a bit later.
+     */
     private void setUpShortcuts() {
         root.sceneProperty().addListener((obs, oldScene, scene) -> {
             if (scene == null) {
@@ -201,7 +207,9 @@ public class MainController extends BaseController implements Navigator {
         browse.setVisible(true);
     }
 
-    /** Shows every song matching {@code query} (title, artist or album) in the song list. */
+    /**
+     * Shows every song matching {@code query} (title, artist or album) in the song list.
+     */
     @Override
     public void showSearchResults(String query) {
         sidebarController.clearHighlight();
@@ -254,14 +262,18 @@ public class MainController extends BaseController implements Navigator {
 
     // ================================================================ Navigator: something changed
 
-    /** Songs changed: reload the album song counts and the page on screen. */
+    /**
+     * Songs changed: reload the album song counts and the page on screen.
+     */
     @Override
     public void songsChanged() {
         run("Could not refresh the library", library::loadCatalog);
         refreshVisiblePage();
     }
 
-    /** An artist, album or genre was renamed: show the new name wherever it is on screen. */
+    /**
+     * An artist, album or genre was renamed: show the new name wherever it is on screen.
+     */
     @Override
     public void catalogChanged() {
         if (browse.isVisible()) {

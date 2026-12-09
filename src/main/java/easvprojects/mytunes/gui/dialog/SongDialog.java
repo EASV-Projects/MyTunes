@@ -30,24 +30,17 @@ import java.util.function.Function;
 
 public class SongDialog extends FormDialog {
 
-    public record SongInput(String title, Artist artist, Album album, List<Genre> genres,
-                            String filePath, int durationSeconds) {
-    }
-
     private static final String[] AUDIO_EXTENSIONS = {"*.mp3", "*.wav", "*.m4a", "*.aif", "*.aiff"};
-
     private final TextField titleField = new TextField();
     private final ComboBox<Artist> artistBox = new ComboBox<>();
     private final ComboBox<Album> albumBox = new ComboBox<>();
     private final ListView<Genre> genreList = new ListView<>();
     private final Map<Integer, BooleanProperty> genreSelected = new HashMap<>();
-
     private final TextField fileField = new TextField();
     private final Button browseButton = new Button("Browse...");
     private final TextField lengthField = new TextField();
     private int durationSeconds;
     private MediaPlayer probe;
-
     public SongDialog(Window owner, Song song, List<Artist> artists, List<Album> albums, List<Genre> genres, SaveAction<SongInput> saveAction) {
         super(owner, song == null ? "Add song" : "Edit song", song == null ? "Create" : "Save");
 
@@ -97,6 +90,20 @@ public class SongDialog extends FormDialog {
         setOnHidden(e -> disposeProbe());
 
         Platform.runLater(titleField::requestFocus);
+    }
+
+    private static <T> StringConverter<T> converter(Function<T, String> toText) {
+        return new StringConverter<>() {
+            @Override
+            public String toString(T item) {
+                return item == null ? "" : toText.apply(item);
+            }
+
+            @Override
+            public T fromString(String text) {
+                return null;
+            }
+        };
     }
 
     private void fillFrom(Song song) {
@@ -182,17 +189,7 @@ public class SongDialog extends FormDialog {
                 chosen, fileField.getText(), durationSeconds);
     }
 
-    private static <T> StringConverter<T> converter(Function<T, String> toText) {
-        return new StringConverter<>() {
-            @Override
-            public String toString(T item) {
-                return item == null ? "" : toText.apply(item);
-            }
-
-            @Override
-            public T fromString(String text) {
-                return null;
-            }
-        };
+    public record SongInput(String title, Artist artist, Album album, List<Genre> genres,
+                            String filePath, int durationSeconds) {
     }
 }

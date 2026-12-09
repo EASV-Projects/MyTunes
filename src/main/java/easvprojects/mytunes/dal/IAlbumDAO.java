@@ -21,7 +21,7 @@ public interface IAlbumDAO {
 
 
     //Add a new album
-    void insertAlbum (Album album) throws Exception;
+    void insertAlbum(Album album) throws Exception;
 
     // Update an existing album
     void updateAlbum(Album album) throws Exception;

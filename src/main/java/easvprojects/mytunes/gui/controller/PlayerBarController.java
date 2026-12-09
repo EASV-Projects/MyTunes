@@ -8,13 +8,7 @@ import javafx.application.Platform;
 import javafx.beans.binding.BooleanBinding;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ProgressBar;
-import javafx.scene.control.Slider;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.Tooltip;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -23,29 +17,57 @@ import javafx.util.Duration;
 
 public class PlayerBarController extends BaseController {
 
-    @FXML private HBox root;
-    @FXML private StackPane coverArt;
-    @FXML private Label nowPlayingTitle;
-    @FXML private Label nowPlayingArtist;
-    @FXML private Button previousButton;
-    @FXML private Button playPauseButton;
-    @FXML private Region playPauseIcon;
-    @FXML private Button nextButton;
-    @FXML private ToggleButton shuffleToggle;
-    @FXML private ToggleButton repeatToggle;
-    @FXML private Slider progressSlider;
-    @FXML private ProgressBar progressBar;
-    @FXML private Label currentTimeLabel;
-    @FXML private Label totalTimeLabel;
-    @FXML private Slider volumeSlider;
-    @FXML private ProgressBar volumeBar;
-
     private final IPlayerModel player;
+    @FXML
+    private HBox root;
+    @FXML
+    private StackPane coverArt;
+    @FXML
+    private Label nowPlayingTitle;
+    @FXML
+    private Label nowPlayingArtist;
+    @FXML
+    private Button previousButton;
+    @FXML
+    private Button playPauseButton;
+    @FXML
+    private Region playPauseIcon;
+    @FXML
+    private Button nextButton;
+    @FXML
+    private ToggleButton shuffleToggle;
+    @FXML
+    private ToggleButton repeatToggle;
+    @FXML
+    private Slider progressSlider;
+    @FXML
+    private ProgressBar progressBar;
+    @FXML
+    private Label currentTimeLabel;
+    @FXML
+    private Label totalTimeLabel;
+    @FXML
+    private Slider volumeSlider;
+    @FXML
+    private ProgressBar volumeBar;
     private Navigator navigator;
     private boolean updatingSlider;
 
     public PlayerBarController(IPlayerModel player) {
         this.player = player;
+    }
+
+    private static String format(Duration duration) {
+        if (duration == null || duration.isUnknown() || duration.isIndefinite()) {
+            return "0:00";
+        }
+        long seconds = (long) duration.toSeconds();
+        long hours = seconds / 3600;
+        long minutes = (seconds % 3600) / 60;
+        long secs = seconds % 60;
+        return hours > 0
+                ? String.format("%d:%02d:%02d", hours, minutes, secs)
+                : String.format("%d:%02d", minutes, secs);
     }
 
     public void init(Navigator navigator) {
@@ -163,18 +185,5 @@ public class PlayerBarController extends BaseController {
         alert.initOwner(window());
         Theme.apply(alert);
         alert.show();
-    }
-
-    private static String format(Duration duration) {
-        if (duration == null || duration.isUnknown() || duration.isIndefinite()) {
-            return "0:00";
-        }
-        long seconds = (long) duration.toSeconds();
-        long hours = seconds / 3600;
-        long minutes = (seconds % 3600) / 60;
-        long secs = seconds % 60;
-        return hours > 0
-                ? String.format("%d:%02d:%02d", hours, minutes, secs)
-                : String.format("%d:%02d", minutes, secs);
     }
 }

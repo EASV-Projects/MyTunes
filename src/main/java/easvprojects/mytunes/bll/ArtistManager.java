@@ -18,7 +18,9 @@ public class ArtistManager {
         this(new ArtistDAO(db));
     }
 
-    /** Creates a manager on top of the given DAO (handy for tests). */
+    /**
+     * Creates a manager on top of the given DAO (handy for tests).
+     */
     public ArtistManager(IArtistDAO artistDAO) {
         this.artistDAO = artistDAO;
     }
@@ -53,7 +55,9 @@ public class ArtistManager {
         return artistDAO.getArtistsByName(query.trim());
     }
 
-    /** Returns the artist with the given id, or {@code null} if there is none. */
+    /**
+     * Returns the artist with the given id, or {@code null} if there is none.
+     */
     public Artist getArtistById(int id) throws Exception {
         return artistDAO.getArtistById(id);
     }
@@ -73,7 +77,9 @@ public class ArtistManager {
 
     // DELETE
 
-    /** Deletes an artist. Their songs are kept but no longer have an artist. */
+    /**
+     * Deletes an artist. Their songs are kept but no longer have an artist.
+     */
     public void deleteArtist(Artist artist) throws Exception {
         Validation.requireNonNull(artist, "Artist");
         artistDAO.deleteArtist(artist.getId());

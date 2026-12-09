@@ -10,6 +10,8 @@ import java.sql.SQLException;
  */
 public interface IDBConnector {
 
-    /** Opens a new connection. The caller must close it (use try-with-resources). */
+    /**
+     * Opens a new connection. The caller must close it (use try-with-resources).
+     */
     Connection getConnection() throws SQLException;
 }

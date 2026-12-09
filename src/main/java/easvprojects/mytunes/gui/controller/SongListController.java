@@ -1,10 +1,6 @@
 package easvprojects.mytunes.gui.controller;
 
-import easvprojects.mytunes.be.Album;
-import easvprojects.mytunes.be.Artist;
-import easvprojects.mytunes.be.Genre;
-import easvprojects.mytunes.be.Playlist;
-import easvprojects.mytunes.be.Song;
+import easvprojects.mytunes.be.*;
 import easvprojects.mytunes.gui.dialog.SongDialog;
 import easvprojects.mytunes.gui.model.LibraryModel;
 import easvprojects.mytunes.gui.model.PlayerModel;
@@ -19,16 +15,7 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.ContextMenu;
-import javafx.scene.control.Label;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.SeparatorMenuItem;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -55,34 +42,62 @@ public class SongListController extends BaseController {
     private final PlayerModel player;
     private Navigator navigator;
 
-    /** Reloads the songs on the page (all songs, a search, a playlist...). */
-    private Action songLoader = () -> { };
-    /** The artist, album, genre or playlist the page is about, or null. */
+    /**
+     * Reloads the songs on the page (all songs, a search, a playlist...).
+     */
+    private Action songLoader = () -> {
+    };
+    /**
+     * The artist, album, genre or playlist the page is about, or null.
+     */
     private Object subject;
 
-    @FXML private VBox root;
-    @FXML private StackPane heroPane;
-    @FXML private Label heroKicker;
-    @FXML private Label heroTitle;
-    @FXML private Label heroSubtitle;
-    @FXML private Button heroPlayButton;
-    @FXML private Button addSongButton;
-    @FXML private Button heroEditButton;
-    @FXML private Button heroDeleteButton;
-    @FXML private Region heroIcon;
-    @FXML private Label songListHeading;
-    @FXML private Label songListCaption;
-    @FXML private HBox playlistToolbar;
-    @FXML private Button moveUpButton;
-    @FXML private Button moveDownButton;
-    @FXML private Button removeFromPlaylistButton;
-    @FXML private TableView<Song> songTable;
-    @FXML private TableColumn<Song, Song> colIndex;
-    @FXML private TableColumn<Song, String> colTitle;
-    @FXML private TableColumn<Song, String> colArtist;
-    @FXML private TableColumn<Song, String> colAlbum;
-    @FXML private TableColumn<Song, String> colGenre;
-    @FXML private TableColumn<Song, String> colTime;
+    @FXML
+    private VBox root;
+    @FXML
+    private StackPane heroPane;
+    @FXML
+    private Label heroKicker;
+    @FXML
+    private Label heroTitle;
+    @FXML
+    private Label heroSubtitle;
+    @FXML
+    private Button heroPlayButton;
+    @FXML
+    private Button addSongButton;
+    @FXML
+    private Button heroEditButton;
+    @FXML
+    private Button heroDeleteButton;
+    @FXML
+    private Region heroIcon;
+    @FXML
+    private Label songListHeading;
+    @FXML
+    private Label songListCaption;
+    @FXML
+    private HBox playlistToolbar;
+    @FXML
+    private Button moveUpButton;
+    @FXML
+    private Button moveDownButton;
+    @FXML
+    private Button removeFromPlaylistButton;
+    @FXML
+    private TableView<Song> songTable;
+    @FXML
+    private TableColumn<Song, Song> colIndex;
+    @FXML
+    private TableColumn<Song, String> colTitle;
+    @FXML
+    private TableColumn<Song, String> colArtist;
+    @FXML
+    private TableColumn<Song, String> colAlbum;
+    @FXML
+    private TableColumn<Song, String> colGenre;
+    @FXML
+    private TableColumn<Song, String> colTime;
 
     public SongListController(LibraryModel library, PlaylistModel playlists, PlayerModel player) {
         this.library = library;
@@ -90,7 +105,37 @@ public class SongListController extends BaseController {
         this.player = player;
     }
 
-    /** Called by MainController once all views are loaded. */
+    private static Integer idOf(Object item) {
+        if (item instanceof Playlist p) return p.getId();
+        if (item instanceof Artist a) return a.getId();
+        if (item instanceof Album a) return a.getId();
+        if (item instanceof Genre g) return g.getId();
+        return null;
+    }
+
+    private static void fixWidth(TableColumn<?, ?> column, double width) {
+        column.setMinWidth(width);
+        column.setPrefWidth(width);
+        column.setMaxWidth(width);
+        column.setResizable(false);
+    }
+
+    private static ReadOnlyStringWrapper text(String value) {
+        return new ReadOnlyStringWrapper(value == null ? "" : value);
+    }
+
+    private static String genreNames(Song song) {
+        if (song.getGenres() == null) {
+            return "";
+        }
+        return song.getGenres().stream().map(Genre::getName).collect(Collectors.joining(", "));
+    }
+
+    // ================================================================ what the page shows (called by MainController)
+
+    /**
+     * Called by MainController once all views are loaded.
+     */
     void init(Navigator navigator) {
         this.navigator = navigator;
     }
@@ -153,8 +198,6 @@ public class SongListController extends BaseController {
         removeFromPlaylistButton.disableProperty().bind(selected.lessThan(0));
     }
 
-    // ================================================================ what the page shows (called by MainController)
-
     void showAllSongs() {
         show("YOUR LIBRARY", "All songs", "music", null, library.getSongs(), library::showAllSongs);
         setShown(addSongButton, true);   // adding songs only lives on the Songs page
@@ -189,24 +232,34 @@ public class SongListController extends BaseController {
         show("SEARCH RESULTS", "“" + query.trim() + "”", "search", null, library.getSongs(), loader);
     }
 
-    /** Loads the current list again, e.g. after a song was edited. */
+    /**
+     * Loads the current list again, e.g. after a song was edited.
+     */
     void reload() {
         run("Could not load the songs", songLoader);
         updateSummary();
     }
 
-    /** The artist, album, genre or playlist on screen, or null. */
+    /**
+     * The artist, album, genre or playlist on screen, or null.
+     */
     Object getSubject() {
         return subject;
     }
 
-    /** True if the page is about this item (same type and id). */
+    // ================================================================ hero buttons
+
+    /**
+     * True if the page is about this item (same type and id).
+     */
     boolean isShowing(Object item) {
         Integer id = idOf(subject);
         return id != null && item != null && subject.getClass() == item.getClass() && id.equals(idOf(item));
     }
 
-    /** Plays the selected song, or the first one. */
+    /**
+     * Plays the selected song, or the first one.
+     */
     void playSelectedOrFirst() {
         if (!songTable.getItems().isEmpty()) {
             playFrom(Math.max(0, songTable.getSelectionModel().getSelectedIndex()));
@@ -251,6 +304,8 @@ public class SongListController extends BaseController {
         reload();
     }
 
+    // ================================================================ songs
+
     private void updateSummary() {
         List<Song> songs = songTable.getItems();
         if (songs == null) {
@@ -264,8 +319,6 @@ public class SongListController extends BaseController {
         heroSubtitle.setText(songCount(songs.size()) + "  ·  " + TimeFormatter.describe(Duration.ofSeconds(seconds)));
         heroPlayButton.setDisable(songs.isEmpty());
     }
-
-    // ================================================================ hero buttons
 
     @FXML
     private void onPlayAll() {
@@ -290,14 +343,14 @@ public class SongListController extends BaseController {
         }
     }
 
-    // ================================================================ songs
-
     @FXML
     private void onAddSong() {
         addSong();
     }
 
-    /** Opens the Add song dialog. Also used by the Ctrl+N shortcut. */
+    /**
+     * Opens the Add song dialog. Also used by the Ctrl+N shortcut.
+     */
     void addSong() {
         SongDialog dialog = new SongDialog(window(), null,
                 library.getArtists(), library.getAlbums(), library.getGenres(),
@@ -307,6 +360,8 @@ public class SongListController extends BaseController {
             navigator.songsChanged();
         }
     }
+
+    // ================================================================ playlist toolbar
 
     private void editSong(Song song) {
         SongDialog dialog = new SongDialog(window(), song,
@@ -336,7 +391,9 @@ public class SongListController extends BaseController {
         player.playQueue(new ArrayList<>(songTable.getItems()), index);
     }
 
-    /** Fills the table's right-click menu for the selected song. Leaves it empty when no song is selected. */
+    /**
+     * Fills the table's right-click menu for the selected song. Leaves it empty when no song is selected.
+     */
     private void buildSongMenu(ContextMenu menu) {
         Song song = songTable.getSelectionModel().getSelectedItem();
         int index = songTable.getSelectionModel().getSelectedIndex();
@@ -381,8 +438,6 @@ public class SongListController extends BaseController {
         menu.getItems().addAll(new SeparatorMenuItem(), edit, delete);
     }
 
-    // ================================================================ playlist toolbar
-
     private void addToPlaylist(Playlist playlist, Song song) {
         run("Could not add the song", () -> playlists.addSong(playlist, song));
     }
@@ -397,6 +452,8 @@ public class SongListController extends BaseController {
             });
         }
     }
+
+    // ================================================================ helpers
 
     @FXML
     private void onMoveDown() {
@@ -420,41 +477,17 @@ public class SongListController extends BaseController {
         }
     }
 
-    /** The playlist on screen; the playlist toolbar and menu items only exist on a playlist page. */
+    /**
+     * The playlist on screen; the playlist toolbar and menu items only exist on a playlist page.
+     */
     private Playlist openPlaylist() {
         Playlist open = playlists.getOpenPlaylist();
         return open != null ? open : (Playlist) subject;
     }
 
-    // ================================================================ helpers
-
-    private static Integer idOf(Object item) {
-        if (item instanceof Playlist p) return p.getId();
-        if (item instanceof Artist a) return a.getId();
-        if (item instanceof Album a) return a.getId();
-        if (item instanceof Genre g) return g.getId();
-        return null;
-    }
-
-    private static void fixWidth(TableColumn<?, ?> column, double width) {
-        column.setMinWidth(width);
-        column.setPrefWidth(width);
-        column.setMaxWidth(width);
-        column.setResizable(false);
-    }
-
-    private static ReadOnlyStringWrapper text(String value) {
-        return new ReadOnlyStringWrapper(value == null ? "" : value);
-    }
-
-    private static String genreNames(Song song) {
-        if (song.getGenres() == null) {
-            return "";
-        }
-        return song.getGenres().stream().map(Genre::getName).collect(Collectors.joining(", "));
-    }
-
-    /** A song row: double-click plays it, and the playing song is highlighted. */
+    /**
+     * A song row: double-click plays it, and the playing song is highlighted.
+     */
     private class SongRow extends TableRow<Song> {
         SongRow() {
             setOnMouseClicked(e -> {

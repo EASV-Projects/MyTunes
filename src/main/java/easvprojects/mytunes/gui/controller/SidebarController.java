@@ -5,13 +5,7 @@ import easvprojects.mytunes.gui.dialog.PlaylistDialog;
 import easvprojects.mytunes.gui.model.PlaylistModel;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.ContextMenu;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
 /**
@@ -23,22 +17,33 @@ public class SidebarController extends BaseController {
     private final PlaylistModel playlists;
     private Navigator navigator;
 
-    /** True while the sidebar highlights something itself, so the list listener doesn't navigate. */
+    /**
+     * True while the sidebar highlights something itself, so the list listener doesn't navigate.
+     */
     private boolean highlighting;
 
-    @FXML private VBox root;
-    @FXML private ToggleGroup navGroup;
-    @FXML private ToggleButton navSongs;
-    @FXML private ToggleButton navArtists;
-    @FXML private ToggleButton navAlbums;
-    @FXML private ToggleButton navGenres;
-    @FXML private ListView<Playlist> playlistList;
+    @FXML
+    private VBox root;
+    @FXML
+    private ToggleGroup navGroup;
+    @FXML
+    private ToggleButton navSongs;
+    @FXML
+    private ToggleButton navArtists;
+    @FXML
+    private ToggleButton navAlbums;
+    @FXML
+    private ToggleButton navGenres;
+    @FXML
+    private ListView<Playlist> playlistList;
 
     public SidebarController(PlaylistModel playlists) {
         this.playlists = playlists;
     }
 
-    /** Called by MainController once all views are loaded. */
+    /**
+     * Called by MainController once all views are loaded.
+     */
     void init(Navigator navigator) {
         this.navigator = navigator;
     }
@@ -60,7 +65,6 @@ public class SidebarController extends BaseController {
     protected Node rootNode() {
         return root;
     }
-
 
 
     // ================================================================ navigation buttons
@@ -108,7 +112,9 @@ public class SidebarController extends BaseController {
         highlight(null, playlist);
     }
 
-    /** Nothing in the sidebar is highlighted, e.g. for search results or an artist page. */
+    /**
+     * Nothing in the sidebar is highlighted, e.g. for search results or an artist page.
+     */
     void clearHighlight() {
         highlight(null, null);
     }
@@ -136,7 +142,9 @@ public class SidebarController extends BaseController {
 
     // ================================================================ playlists
 
-    /** Asks for a new playlist and opens it. Returns the new playlist, or null if cancelled. */
+    /**
+     * Asks for a new playlist and opens it. Returns the new playlist, or null if cancelled.
+     */
     Playlist createPlaylist() {
         Playlist[] created = new Playlist[1];
         boolean saved = new PlaylistDialog(window(), null,
@@ -168,7 +176,9 @@ public class SidebarController extends BaseController {
         }
     }
 
-    /** A playlist in the sidebar, with a right-click menu. */
+    /**
+     * A playlist in the sidebar, with a right-click menu.
+     */
     private class PlaylistCell extends ListCell<Playlist> {
         private final ContextMenu menu = new ContextMenu();
 

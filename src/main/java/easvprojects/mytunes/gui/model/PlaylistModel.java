@@ -28,6 +28,14 @@ public class PlaylistModel {
 
     // ------------------------------------------------------------ state
 
+    private static String trim(String s) {
+        return s == null ? null : s.trim();
+    }
+
+    private static String trimOrEmpty(String s) {
+        return s == null ? "" : s.trim();
+    }
+
     public ObservableList<Playlist> getPlaylists() {
         return playlists;
     }
@@ -36,6 +44,8 @@ public class PlaylistModel {
         return openPlaylist;
     }
 
+    // ------------------------------------------------------------ loading / opening
+
     public Playlist getOpenPlaylist() {
         return openPlaylist.get();
     }
@@ -43,8 +53,6 @@ public class PlaylistModel {
     public ObservableList<Song> getSongsOnOpenPlaylist() {
         return songsOnOpenPlaylist;
     }
-
-    // ------------------------------------------------------------ loading / opening
 
     /**
      * Reloads the playlists in the sidebar. If a playlist is open, it is swapped
@@ -63,7 +71,11 @@ public class PlaylistModel {
         }
     }
 
-    /** Opens a playlist and loads its songs. Passing null closes the open playlist. */
+    // ------------------------------------------------------------ playlists
+
+    /**
+     * Opens a playlist and loads its songs. Passing null closes the open playlist.
+     */
     public void open(Playlist playlist) throws Exception {
         if (playlist == null) {
             close();
@@ -78,9 +90,9 @@ public class PlaylistModel {
         songsOnOpenPlaylist.clear();
     }
 
-    // ------------------------------------------------------------ playlists
-
-    /** Creates a playlist and returns it as saved (with its real id). */
+    /**
+     * Creates a playlist and returns it as saved (with its real id).
+     */
     public Playlist createPlaylist(String name, String description) throws Exception {
         playlistManager.createPlaylist(trim(name), trimOrEmpty(description));
         loadPlaylists();
@@ -88,7 +100,11 @@ public class PlaylistModel {
         return playlists.stream().max(Comparator.comparingInt(Playlist::getId)).orElseThrow();
     }
 
-    /** Saves a new name and description for a playlist and returns the updated playlist. */
+    // ------------------------------------------------------------ songs on a playlist
+
+    /**
+     * Saves a new name and description for a playlist and returns the updated playlist.
+     */
     public Playlist updatePlaylist(Playlist playlist, String name, String description) throws Exception {
         playlistManager.updatePlaylist(
                 new Playlist(playlist.getId(), trim(name), trimOrEmpty(description), playlist.getSongs()));
@@ -104,8 +120,6 @@ public class PlaylistModel {
         loadPlaylists();
     }
 
-    // ------------------------------------------------------------ songs on a playlist
-
     public void addSong(Playlist playlist, Song song) throws Exception {
         playlistManager.addSongToPlaylist(playlist, song);
         afterSongsChanged(playlist, true);
@@ -116,11 +130,15 @@ public class PlaylistModel {
         afterSongsChanged(playlist, true);
     }
 
-    /** Moves a song to a new position, e.g. after drag and drop. */
+    /**
+     * Moves a song to a new position, e.g. after drag and drop.
+     */
     public void moveSong(Playlist playlist, int fromPosition, int toPosition) throws Exception {
         playlistManager.moveSong(playlist, fromPosition, toPosition);
         afterSongsChanged(playlist, false);
     }
+
+    // ------------------------------------------------------------ helpers
 
     public void moveSongUp(Playlist playlist, int position) throws Exception {
         playlistManager.moveSongUp(playlist, position);
@@ -131,8 +149,6 @@ public class PlaylistModel {
         playlistManager.moveSongDown(playlist, position);
         afterSongsChanged(playlist, false);
     }
-
-    // ------------------------------------------------------------ helpers
 
     /**
      * Refreshes what a song change affects. Adding or removing changes the
@@ -162,13 +178,5 @@ public class PlaylistModel {
 
     private Playlist findById(int id) {
         return playlists.stream().filter(p -> p.getId() == id).findFirst().orElse(null);
-    }
-
-    private static String trim(String s) {
-        return s == null ? null : s.trim();
-    }
-
-    private static String trimOrEmpty(String s) {
-        return s == null ? "" : s.trim();
     }
 }

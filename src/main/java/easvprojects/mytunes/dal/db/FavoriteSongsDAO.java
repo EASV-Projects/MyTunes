@@ -7,7 +7,6 @@ import easvprojects.mytunes.dal.IFavoriteSongsDAO;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.util.ArrayList;
 import java.util.List;
 
 public class FavoriteSongsDAO implements IFavoriteSongsDAO {
@@ -18,11 +17,11 @@ public class FavoriteSongsDAO implements IFavoriteSongsDAO {
     private static final String IS_FAVORITE = "SELECT song_id FROM favorite_songs WHERE song_id =?";
 
     private final IDBConnector dbConnector;
-    private SongDAO songDAO;
+    private final SongDAO songDAO;
 
     /**
      * @param dbConnector the connector used to open database connections
-    */
+     */
     public FavoriteSongsDAO(IDBConnector dbConnector) {
         this.dbConnector = dbConnector;
         this.songDAO = new SongDAO(dbConnector);
@@ -32,8 +31,8 @@ public class FavoriteSongsDAO implements IFavoriteSongsDAO {
 
     @Override
     public void addFavoriteSong(Song song) throws Exception {
-        try(Connection c = dbConnector.getConnection();
-            PreparedStatement ps = c.prepareStatement(INSERT_SONG)){
+        try (Connection c = dbConnector.getConnection();
+             PreparedStatement ps = c.prepareStatement(INSERT_SONG)) {
             ps.setInt(1, song.getId());
             ps.executeUpdate();
         }
@@ -41,8 +40,8 @@ public class FavoriteSongsDAO implements IFavoriteSongsDAO {
 
     @Override
     public void removeFavoriteSong(int id) throws Exception {
-        try(Connection c = dbConnector.getConnection();  // connecting sql
-            PreparedStatement ps = c.prepareStatement(DELETE_SONG)){  //adding prepare command
+        try (Connection c = dbConnector.getConnection();  // connecting sql
+             PreparedStatement ps = c.prepareStatement(DELETE_SONG)) {  //adding prepare command
             ps.setInt(1, id); // replace ? with song id
             ps.executeUpdate();
         }
@@ -55,10 +54,10 @@ public class FavoriteSongsDAO implements IFavoriteSongsDAO {
 
     @Override
     public boolean isFavoriteSong(Song song) throws Exception {
-        try(Connection c = dbConnector.getConnection();
-        PreparedStatement ps  = c.prepareStatement(IS_FAVORITE)){
+        try (Connection c = dbConnector.getConnection();
+             PreparedStatement ps = c.prepareStatement(IS_FAVORITE)) {
             ps.setInt(1, song.getId()); //replace ? with song id
-            try(ResultSet rs = ps.executeQuery()){
+            try (ResultSet rs = ps.executeQuery()) {
                 return rs.next(); // return try if song is found
             }
         }

@@ -25,7 +25,9 @@ public final class Alerts {
         show(owner, Alert.AlertType.WARNING, "Please check your input", message);
     }
 
-    /** Shows an unexpected error, e.g. the database could not be reached. */
+    /**
+     * Shows an unexpected error, e.g. the database could not be reached.
+     */
     public static void showError(Window owner, String header, Exception e) {
         String details = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
         show(owner, Alert.AlertType.ERROR, header, details);

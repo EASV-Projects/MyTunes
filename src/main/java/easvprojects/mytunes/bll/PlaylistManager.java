@@ -6,13 +6,13 @@ import easvprojects.mytunes.be.Song;
 import easvprojects.mytunes.dal.IDBConnector;
 import easvprojects.mytunes.dal.IPlaylistDAO;
 import easvprojects.mytunes.dal.db.PlaylistDAO;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class PlaylistManager implements IPlaylistManager {
 
-    private IPlaylistDAO playlistDAO;
+    private final IPlaylistDAO playlistDAO;
 
     // Constructor using database connector
     public PlaylistManager(IDBConnector db) {
@@ -35,7 +35,7 @@ public class PlaylistManager implements IPlaylistManager {
     @Override
     public void createPlaylist(String name, String description) throws Exception {
         String validName = Validation.requireText(name, "Playlist name");
-        String validDescription = description == null ? "": description.trim();
+        String validDescription = description == null ? "" : description.trim();
         playlistDAO.insertPlaylist(new Playlist(0, validName, validDescription, new ArrayList<>()));
     }
 
@@ -69,7 +69,7 @@ public class PlaylistManager implements IPlaylistManager {
      */
     @Override
     public List<Playlist> searchPlaylists(String query) throws Exception {
-        if(Validation.isBlank(query)){
+        if (Validation.isBlank(query)) {
             return getAllPlaylists();
         }
         return playlistDAO.getPlaylistByName(query.trim());
@@ -121,7 +121,7 @@ public class PlaylistManager implements IPlaylistManager {
     @Override
     public void updatePlaylist(Playlist playlist) throws Exception {
         Validation.requireNonNull(playlist, "Playlist");
-        Validation.requireText(playlist.getName(),"Playlist name");
+        Validation.requireText(playlist.getName(), "Playlist name");
         playlistDAO.updatePlaylist(playlist);
     }
 
@@ -138,9 +138,9 @@ public class PlaylistManager implements IPlaylistManager {
     public void moveSong(Playlist playlist, int fromPosition, int toPosition) throws Exception {
         Validation.requireNonNull(playlist, "Playlist");
         int playlistSize = getSongsOnPlaylist(playlist).size();
-        Validation.requireValidPosition(fromPosition,playlistSize);
+        Validation.requireValidPosition(fromPosition, playlistSize);
         Validation.requireValidPosition(toPosition, playlistSize);
-        if(fromPosition==toPosition){
+        if (fromPosition == toPosition) {
             return;
         }
         playlistDAO.moveSong(playlist, fromPosition, toPosition);
@@ -156,10 +156,10 @@ public class PlaylistManager implements IPlaylistManager {
      */
     @Override
     public void moveSongUp(Playlist playlist, int position) throws Exception {
-        if(position == 0){
+        if (position == 0) {
             return;
         }
-        this.moveSong(playlist, position, position-1);
+        this.moveSong(playlist, position, position - 1);
     }
 
     /**
@@ -174,10 +174,10 @@ public class PlaylistManager implements IPlaylistManager {
     public void moveSongDown(Playlist playlist, int position) throws Exception {
         int playlistSize = getSongsOnPlaylist(playlist).size();
         Validation.requireValidPosition(position, playlistSize);
-        if(position + 1 == playlistSize){
+        if (position + 1 == playlistSize) {
             return;
         }
-        this.moveSong(playlist, position, position+1);
+        this.moveSong(playlist, position, position + 1);
     }
 
     /**
@@ -190,7 +190,7 @@ public class PlaylistManager implements IPlaylistManager {
      */
     @Override
     public void removeSongFromPlaylist(Playlist playlist, int position) throws Exception {
-        Validation.requireNonNull(playlist,"Playlist");
+        Validation.requireNonNull(playlist, "Playlist");
         Validation.requireValidPosition(position, playlistDAO.getSongsOnPlaylist(playlist).size());
         playlistDAO.removeSongFromPlaylist(playlist, position);
     }

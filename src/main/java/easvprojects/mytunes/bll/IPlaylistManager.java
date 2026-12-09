@@ -40,7 +40,9 @@ public interface IPlaylistManager {
 
     // READ
 
-    /** Returns every playlist. */
+    /**
+     * Returns every playlist.
+     */
     List<Playlist> getAllPlaylists() throws Exception;
 
     /**

@@ -22,11 +22,11 @@ public class AlbumDAO implements IAlbumDAO {
             "SELECT id, name FROM album WHERE name LIKE '%' || ? || '%' ORDER BY name";
     private static final String SELECT_ALBUMS_BY_GENRE =
             "SELECT a.id, a.name FROM album a JOIN album_genre ag ON ag.album_id = a.id " +
-            "WHERE ag.genre_id = ? ORDER BY a.name";
+                    "WHERE ag.genre_id = ? ORDER BY a.name";
     private static final String SELECT_ALBUM_BY_ID = "SELECT id, name FROM album WHERE id = ?";
     private static final String SELECT_GENRES_FOR_ALBUM =
             "SELECT g.id, g.name FROM genre g JOIN album_genre ag ON ag.genre_id = g.id " +
-            "WHERE ag.album_id = ? ORDER BY g.name";
+                    "WHERE ag.album_id = ? ORDER BY g.name";
 
     private static final String UPDATE_ALBUM = "UPDATE album SET name = ? WHERE id = ?";
     private static final String DELETE_ALBUM_GENRES = "DELETE FROM album_genre WHERE album_id = ?";
@@ -65,7 +65,7 @@ public class AlbumDAO implements IAlbumDAO {
                 }
                 insertGenres(c, albumId, album.getGenres());
                 c.commit();
-            }  catch (Exception e) {
+            } catch (Exception e) {
                 c.rollback();
                 throw new DataAccessException("Could not insert the album.", e);
 
@@ -78,8 +78,7 @@ public class AlbumDAO implements IAlbumDAO {
         try (Connection c = dbConnector.getConnection();
              PreparedStatement ps = c.prepareStatement(SELECT_ALL_ALBUMS)) {
             return readAlbums(c, ps);
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not retrieve albums.", e);
         }
     }
@@ -90,8 +89,7 @@ public class AlbumDAO implements IAlbumDAO {
              PreparedStatement ps = c.prepareStatement(SELECT_ALBUMS_BY_NAME)) {
             ps.setString(1, name);
             return readAlbums(c, ps);
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not retrieve albums.", e);
         }
     }
@@ -102,8 +100,7 @@ public class AlbumDAO implements IAlbumDAO {
              PreparedStatement ps = c.prepareStatement(SELECT_ALBUMS_BY_GENRE)) {
             ps.setInt(1, genre.getId());
             return readAlbums(c, ps);
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not retrieve albums.", e);
         }
     }
@@ -115,8 +112,7 @@ public class AlbumDAO implements IAlbumDAO {
             ps.setInt(1, id);
             List<Album> albums = readAlbums(c, ps);
             return albums.isEmpty() ? null : albums.get(0);
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not retrieve the album.", e);
         }
     }
@@ -142,8 +138,7 @@ public class AlbumDAO implements IAlbumDAO {
                 c.rollback();
                 throw e;
             }
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not update the album.", e);
         }
     }
@@ -154,8 +149,7 @@ public class AlbumDAO implements IAlbumDAO {
              PreparedStatement ps = c.prepareStatement(DELETE_ALBUM)) {
             ps.setInt(1, id);
             ps.executeUpdate();
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not remove the album.", e);
         }
     }
@@ -178,7 +172,9 @@ public class AlbumDAO implements IAlbumDAO {
         return albums;
     }
 
-    /** Returns the genres of one album. */
+    /**
+     * Returns the genres of one album.
+     */
     private List<Genre> readGenres(Connection c, int albumId) throws SQLException {
         List<Genre> genres = new ArrayList<>();
         try (PreparedStatement ps = c.prepareStatement(SELECT_GENRES_FOR_ALBUM)) {
@@ -192,7 +188,9 @@ public class AlbumDAO implements IAlbumDAO {
         return genres;
     }
 
-    /** Links an album to each of the given genres. */
+    /**
+     * Links an album to each of the given genres.
+     */
     private void insertGenres(Connection c, int albumId, List<Genre> genres) throws SQLException {
         if (genres == null) return;
         try (PreparedStatement ps = c.prepareStatement(INSERT_ALBUM_GENRE)) {

@@ -1,10 +1,6 @@
 package easvprojects.mytunes.gui.model;
 
-import easvprojects.mytunes.be.Album;
-import easvprojects.mytunes.be.Artist;
-import easvprojects.mytunes.be.Playlist;
-import easvprojects.mytunes.be.Song;
-import easvprojects.mytunes.be.SongFilter;
+import easvprojects.mytunes.be.*;
 import easvprojects.mytunes.bll.AlbumManager;
 import easvprojects.mytunes.bll.ArtistManager;
 import easvprojects.mytunes.bll.IPlaylistManager;
@@ -21,29 +17,13 @@ import java.util.Map;
  */
 public class SearchModel {
 
-    public enum Category { ALL, SONGS, ARTISTS, ALBUMS, PLAYLISTS }
-
-    public record Results(List<Song> songs, List<Artist> artists, List<Album> albums, List<Playlist> playlists) {
-
-        public static Results empty() {
-            return new Results(List.of(), List.of(), List.of(), List.of());
-        }
-
-        public boolean isEmpty() {
-            return songs.isEmpty() && artists.isEmpty() && albums.isEmpty() && playlists.isEmpty();
-        }
-    }
-
     private static final SongFilter[] SONG_FIELDS = {SongFilter.TITLE, SongFilter.ARTIST, SongFilter.ALBUM};
     private static final int MAX_RECENT = 5;
-
     private final SongManager songManager;
     private final ArtistManager artistManager;
     private final AlbumManager albumManager;
     private final IPlaylistManager playlistManager;
-
     private final List<String> recentSearches = new ArrayList<>();
-
     public SearchModel(SongManager songManager, ArtistManager artistManager,
                        AlbumManager albumManager, IPlaylistManager playlistManager) {
         this.songManager = songManager;
@@ -70,7 +50,9 @@ public class SearchModel {
         return new Results(songs, artists, albums, playlists);
     }
 
-    /** Remembers a query the user found something with. */
+    /**
+     * Remembers a query the user found something with.
+     */
     public void rememberSearch(String query) {
         if (query == null || query.isBlank()) {
             return;
@@ -87,7 +69,9 @@ public class SearchModel {
         return List.copyOf(recentSearches);
     }
 
-    /** Songs whose title, artist or album matches, each song once, title matches first. */
+    /**
+     * Songs whose title, artist or album matches, each song once, title matches first.
+     */
     private List<Song> searchSongs(String text) throws Exception {
         Map<Integer, Song> byId = new LinkedHashMap<>();
         for (SongFilter field : SONG_FIELDS) {
@@ -96,5 +80,18 @@ public class SearchModel {
             }
         }
         return new ArrayList<>(byId.values());
+    }
+
+    public enum Category {ALL, SONGS, ARTISTS, ALBUMS, PLAYLISTS}
+
+    public record Results(List<Song> songs, List<Artist> artists, List<Album> albums, List<Playlist> playlists) {
+
+        public static Results empty() {
+            return new Results(List.of(), List.of(), List.of(), List.of());
+        }
+
+        public boolean isEmpty() {
+            return songs.isEmpty() && artists.isEmpty() && albums.isEmpty() && playlists.isEmpty();
+        }
     }
 }

@@ -28,7 +28,7 @@ public class GenreManager {
 
     // Genre search
     public List<Genre> searchGenres(String query) throws Exception {
-        if (Validation.isBlank(query)){
+        if (Validation.isBlank(query)) {
             return genreDAO.getGenres();
         }
 

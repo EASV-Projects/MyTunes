@@ -1,11 +1,11 @@
 package easvprojects.mytunes.dal.db;
-import easvprojects.mytunes.util.DataAccessException;
-import easvprojects.mytunes.dal.IDBConnector;
 
 import easvprojects.mytunes.be.Genre;
 import easvprojects.mytunes.be.Playlist;
 import easvprojects.mytunes.be.Song;
+import easvprojects.mytunes.dal.IDBConnector;
 import easvprojects.mytunes.dal.IPlaylistDAO;
+import easvprojects.mytunes.util.DataAccessException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -24,19 +24,19 @@ public class PlaylistDAO implements IPlaylistDAO {
     private static final String INSERT_PLAYLIST = "INSERT INTO playlist (name, description) VALUES (?, ?)";
     private static final String INSERT_SONG_AT_END =
             "INSERT INTO playlist_song (playlist_id, song_id, position) " +
-            "SELECT ?, ?, COALESCE(MAX(position) + 1, 0) FROM playlist_song WHERE playlist_id = ?";
+                    "SELECT ?, ?, COALESCE(MAX(position) + 1, 0) FROM playlist_song WHERE playlist_id = ?";
 
     private static final String SELECT_ALL_PLAYLISTS = "SELECT id, name, description FROM playlist ORDER BY name";
     private static final String SELECT_PLAYLISTS_BY_NAME =
             "SELECT id, name, description FROM playlist WHERE name LIKE '%' || ? || '%' ORDER BY name";
     private static final String SELECT_PLAYLISTS_BY_GENRE =
             "SELECT id, name, description FROM playlist WHERE id IN (" +
-            "SELECT ps.playlist_id FROM playlist_song ps JOIN song_genre sg ON sg.song_id = ps.song_id WHERE sg.genre_id = ?" +
-            ") ORDER BY name";
+                    "SELECT ps.playlist_id FROM playlist_song ps JOIN song_genre sg ON sg.song_id = ps.song_id WHERE sg.genre_id = ?" +
+                    ") ORDER BY name";
     private static final String SELECT_PLAYLISTS_BY_SONG =
             "SELECT id, name, description FROM playlist WHERE id IN (" +
-            "SELECT playlist_id FROM playlist_song WHERE song_id = ?" +
-            ") ORDER BY name";
+                    "SELECT playlist_id FROM playlist_song WHERE song_id = ?" +
+                    ") ORDER BY name";
     private static final String SELECT_ENTRY_AT_POSITION =
             "SELECT id FROM playlist_song WHERE playlist_id = ? AND position = ?";
 
@@ -83,7 +83,7 @@ public class PlaylistDAO implements IPlaylistDAO {
             ps.setInt(2, song.getId());
             ps.setInt(3, playlist.getId());
             ps.executeUpdate();
-        }catch (SQLException e) {
+        } catch (SQLException e) {
             throw new DataAccessException("Could not add the song to the playlist.", e);
         }
     }
@@ -139,7 +139,7 @@ public class PlaylistDAO implements IPlaylistDAO {
                 // Close the gap: everything after the removed entry moves up one place
                 shift(c, SHIFT_ENTRIES_UP, playlist.getId(), position, Integer.MAX_VALUE);
                 c.commit();
-            }catch (Exception e) {
+            } catch (Exception e) {
                 c.rollback();
                 throw new DataAccessException("Could not remove the song from the playlist.", e);
             }
@@ -196,7 +196,9 @@ public class PlaylistDAO implements IPlaylistDAO {
         return playlists;
     }
 
-    /** Returns the playlist_song id of the entry at {@code position}, or throws if there is none. */
+    /**
+     * Returns the playlist_song id of the entry at {@code position}, or throws if there is none.
+     */
     private int findEntry(Connection c, int playlistId, int position) throws Exception {
         try (PreparedStatement ps = c.prepareStatement(SELECT_ENTRY_AT_POSITION)) {
             ps.setInt(1, playlistId);
@@ -212,7 +214,9 @@ public class PlaylistDAO implements IPlaylistDAO {
         }
     }
 
-    /** Runs SHIFT_ENTRIES_UP or SHIFT_ENTRIES_DOWN for one playlist and range. */
+    /**
+     * Runs SHIFT_ENTRIES_UP or SHIFT_ENTRIES_DOWN for one playlist and range.
+     */
     private void shift(Connection c, String sql, int playlistId, int from, int to) throws Exception {
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, playlistId);
@@ -221,11 +225,14 @@ public class PlaylistDAO implements IPlaylistDAO {
             ps.executeUpdate();
         }
     }
-    /** Delete playlist from all playlists */
+
+    /**
+     * Delete playlist from all playlists
+     */
     @Override
-    public void deletePlaylist(int id) throws Exception{
+    public void deletePlaylist(int id) throws Exception {
         try (Connection c = dbConnector.getConnection();
-        PreparedStatement ps = c.prepareStatement(DELETE_PLAYLIST)){
+             PreparedStatement ps = c.prepareStatement(DELETE_PLAYLIST)) {
             ps.setInt(1, id);
             ps.executeUpdate();
         }
