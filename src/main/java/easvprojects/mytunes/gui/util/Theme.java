@@ -13,7 +13,7 @@ import java.util.Objects;
 public final class Theme {
 
     /** URL of theme.css, ready to add to a Scene or DialogPane. */
-    public static final String STYLESHEET = load("/easvprojects/mytunes/gui/css/theme.css");
+    public static final String STYLESHEET = load("/css/theme.css");
 
     private Theme() {
     }

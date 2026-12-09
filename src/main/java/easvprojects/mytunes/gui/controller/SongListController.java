@@ -11,7 +11,6 @@ import easvprojects.mytunes.gui.model.PlayerModel;
 import easvprojects.mytunes.gui.model.PlaylistModel;
 import easvprojects.mytunes.gui.util.Avatars;
 import easvprojects.mytunes.util.TimeFormatter;
-import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -134,10 +133,17 @@ public class SongListController extends BaseController {
         songTable.setRowFactory(table -> new SongRow());
         player.currentSongProperty().addListener((obs, oldSong, newSong) -> songTable.refresh());
 
-        // One context menu for the table, rebuilt for the selected song each time it opens
+        // One context menu for the table, rebuilt for the selected song on every right-click.
+        // It is filled before show(): ContextMenu.show() does nothing while the menu is empty,
+        // so filling it in setOnShowing would mean it never opens.
         ContextMenu menu = new ContextMenu();
-        menu.setOnShowing(e -> buildSongMenu(menu));
-        songTable.setContextMenu(menu);
+        songTable.setOnContextMenuRequested(e -> {
+            buildSongMenu(menu);
+            if (!menu.getItems().isEmpty()) {
+                menu.show(songTable, e.getScreenX(), e.getScreenY());
+            }
+            e.consume();
+        });
 
         // The playlist buttons need a selected song, and can't move past either end
         ReadOnlyIntegerProperty selected = songTable.getSelectionModel().selectedIndexProperty();
@@ -330,14 +336,13 @@ public class SongListController extends BaseController {
         player.playQueue(new ArrayList<>(songTable.getItems()), index);
     }
 
-    /** Fills the table's right-click menu for the selected song. */
+    /** Fills the table's right-click menu for the selected song. Leaves it empty when no song is selected. */
     private void buildSongMenu(ContextMenu menu) {
         Song song = songTable.getSelectionModel().getSelectedItem();
         int index = songTable.getSelectionModel().getSelectedIndex();
         menu.getItems().clear();
         if (song == null) {
-            Platform.runLater(menu::hide);
-            return;
+            return;   // e.g. a right-click below the last row: no menu
         }
 
         MenuItem play = new MenuItem("Play");

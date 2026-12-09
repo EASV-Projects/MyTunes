@@ -23,13 +23,13 @@ import java.io.IOException;
  * Starts MyTunes.
  * <p>
  * The layers are wired together here, from the bottom up:
- * database connector (DAL) → managers (BLL) → models (GUI) → controller.
+ * database connector (DAL) -> managers (BLL) -> models (GUI) -> controller.
  * The controllers get their models passed in (see ControllerFactory), so they never create a
  * database connection themselves.
  */
 public class Main extends Application {
 
-    private static final String MAIN_VIEW = "gui/view/MainView.fxml";
+    private static final String MAIN_VIEW = "/views/MainView.fxml";
 
     private PlayerModel player;
 
