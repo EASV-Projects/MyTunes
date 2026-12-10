@@ -17,11 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * GUI model for the music library: songs, artists, albums and genres.
- * <p>
- * It holds the observable lists the views show, and passes every change on to
- * the BLL managers. It contains no business rules itself: validation errors from
- * the managers (IllegalArgumentException) are thrown on to the controller.
+ * Holds songs, artists, albums and genres for the views.
+ * Uses managers to read and save data.
+ * The views can follow changes in its observable lists.
  */
 public class LibraryModel {
     private final ObservableList<Song> Songs = FXCollections.observableArrayList();
@@ -33,6 +31,7 @@ public class LibraryModel {
     private final GenreManager genreManager;
     private final SongManager songManager;
 
+    // Creates a library model with the given managers.
     public LibraryModel(ArtistManager artistManager, AlbumManager albumManager, GenreManager genreManager, SongManager songManager) {
         this.artistManager = artistManager;
         this.albumManager = albumManager;
@@ -59,136 +58,77 @@ public class LibraryModel {
         return Genres;
     }
 
-    /**
-     * Reloads artists, albums and genres from the database.
-     */
-
+    // Reloads the artist, album and genre lists using the managers.
     public void loadCatalog() throws Exception {
         Artists.setAll(artistManager.getAllArtists());
         Albums.setAll(albumManager.getAllAlbums());
         Genres.setAll(genreManager.getAllGenres());
     }
 
-    /**
-     * @throws Exception
-     */
-
+    // Loads all songs into the song list shown in the view.
     public void showAllSongs() throws Exception {
         Songs.setAll(songManager.getSongs());
     }
 
-    /**
-     * Shows a list of songs found elsewhere, e.g. search results from {@link SearchModel}.
-     *
-     * @param found
-     */
-
+    // Replaces the shown songs with the given list, such as search results.
     public void showSongs(List<Song> found) {
         Songs.setAll(found);
     }
 
-    /**
-     * @param artist
-     * @throws Exception
-     */
-
+    // Shows only songs by artist.
     public void showSongsByArtist(Artist artist) throws Exception {
         Songs.setAll(songManager.getSongsByArtist(artist));
     }
 
-
+    // Shows only songs from album.
     public void showSongsByAlbum(Album album) throws Exception {
         Songs.setAll(songManager.getSongsByAlbum(album));
     }
 
-    /**
-     * @param genre
-     * @throws Exception
-     */
-
+    // Shows only songs by genre.
     public void showSongsByGenre(Genre genre) throws Exception {
         Songs.setAll(songManager.getSongsByGenre(genre));
     }
 
-    /**
-     * Number of songs by an artist, for the browse tiles.
-     *
-     * @param artist
-     */
-
+    // Returns the number of songs by artist.
     public int countSongsByArtist(Artist artist) throws Exception {
         return songManager.getSongsByArtist(artist).size();
     }
 
-    /**
-     * Number of songs in a genre, for the browse tiles.
-     *
-     * @param genre
-     */
-
+    // Returns the number of songs by genre.
     public int countSongsByGenre(Genre genre) throws Exception {
         return songManager.getSongsByGenre(genre).size();
     }
 
-    /**
-     * @param title
-     * @param artist
-     * @param album
-     * @param genres
-     * @param length
-     * @param filePath
-     * @throws Exception
-     */
-
+    // Saves a new song and reloads the list to show all songs.
     public void createSong(String title, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath) throws Exception {
         songManager.createSong(title, artist, album, genres, length, filePath);
         showAllSongs();
     }
 
-    /**
-     * Saves new values for an existing song, keeping its id.
-     *
-     * @param song
-     * @param title
-     * @param artist
-     * @param album
-     * @param genres
-     * @param length
-     * @param filePath
-     */
 
+    // Saves the changed song with the same id and reloads all songs.
     public void updateSong(Song song, String title, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath) throws Exception {
         Song updatedSong = new Song(song.getId(), title, artist, album, genres, length, filePath);
         songManager.updateSong(updatedSong);
         showAllSongs();
     }
 
-    /**
-     * @param song
-     * @throws Exception
-     */
 
+    // Deletes the song through the manager and reloads all songs.
     public void deleteSong(Song song) throws Exception {
         songManager.deleteSong(song);
         showAllSongs();
     }
 
-    /**
-     * @param name
-     * @throws Exception
-     */
-
+    // Saves a new artist and reloads the catalog lists.
     public void createArtist(String name) throws Exception {
         artistManager.createArtist(name);
         loadCatalog();
     }
 
-    /**
-     * @param artist
-     * @param newName
-     * @throws Exception
-     */
-
+    // Saves the artists new name with the same id.
+    // Reloads the catalog lists and all songs.
     public void renameArtist(Artist artist, String newName) throws Exception {
         Artist updateArtist = new Artist(artist.getId(), newName);
         artistManager.updateArtist(updateArtist);
@@ -196,33 +136,22 @@ public class LibraryModel {
         showAllSongs();
     }
 
-    /**
-     * @param artist
-     * @throws Exception
-     */
-
+    // Delete artist through the manager.
+    // Reload the catalog lists and all songs.
     public void deleteArtist(Artist artist) throws Exception {
         artistManager.deleteArtist(artist);
         loadCatalog();
         showAllSongs();
     }
 
-    /**
-     * @param name
-     * @throws Exception
-     */
-
+    // Saves new album with an empty genre list and reloads the catalog lists.
     public void createAlbum(String name) throws Exception {
         albumManager.createAlbum(name, new ArrayList<Genre>());
         loadCatalog();
     }
 
-    /**
-     * @param album
-     * @param newName
-     * @throws Exception
-     */
-
+    // Saves the albums new name, keep id, genres and songs.
+    // Reload the catalog lists and all songs.
     public void renameAlbum(Album album, String newName) throws Exception {
         Album updatedAlbum = new Album(album.getId(), newName, album.getGenres(), album.getSongs());
         albumManager.updateAlbum(updatedAlbum);
@@ -230,33 +159,21 @@ public class LibraryModel {
         showAllSongs();
     }
 
-    /**
-     * @param album
-     * @throws Exception
-     */
-
+    // Delete the album through the manager.
+    // Reload the catalog lists and all songs.
     public void deleteAlbum(Album album) throws Exception {
         albumManager.deleteAlbum(album);
         loadCatalog();
         showAllSongs();
     }
-
-    /**
-     * @param name
-     * @throws Exception
-     */
-
+    // Save new genre and reload the catalog lists.
     public void createGenre(String name) throws Exception {
         genreManager.createGenre(name);
         loadCatalog();
     }
 
-    /**
-     * @param genre
-     * @param newName
-     * @throws Exception
-     */
-
+    // Saves the genres new name with the same id.
+    // Reload the catalog lists and all songs.
     public void renameGenre(Genre genre, String newName) throws Exception {
         Genre updatedGenre = new Genre(genre.getId(), newName);
         genreManager.updateGenre(updatedGenre);
@@ -264,11 +181,8 @@ public class LibraryModel {
         showAllSongs();
     }
 
-    /**
-     * @param genre
-     * @throws Exception
-     */
-
+    // Delete the genre through the manager.
+    // Reload the catalog lists and all songs.
     public void deleteGenre(Genre genre) throws Exception {
         genreManager.deleteGenre(genre);
         loadCatalog();

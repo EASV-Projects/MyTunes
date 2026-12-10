@@ -15,20 +15,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Positions on a playlist start at 0, so they match the index of a song
- * in the list returned by {@link #getSongsOnPlaylist(Playlist)}.
+ * Saves, reads, changes and deletes playlists in the database.
+ * Song positions start at 0 to match indexes in a Java list.
  */
 public class PlaylistDAO implements IPlaylistDAO {
 
     // SQL queries against the playlist and playlist_song tables (see schema.sql)
     private static final String INSERT_PLAYLIST = "INSERT INTO playlist (name, description) VALUES (?, ?)";
+    // Adds the song after the last song or at position 0 if the playlist is empty.
     private static final String INSERT_SONG_AT_END =
             "INSERT INTO playlist_song (playlist_id, song_id, position) " +
                     "SELECT ?, ?, COALESCE(MAX(position) + 1, 0) FROM playlist_song WHERE playlist_id = ?";
-
     private static final String SELECT_ALL_PLAYLISTS = "SELECT id, name, description FROM playlist ORDER BY name";
     private static final String SELECT_PLAYLISTS_BY_NAME =
             "SELECT id, name, description FROM playlist WHERE name LIKE '%' || ? || '%' ORDER BY name";
+    // Finds playlists with at least one song of the given genre.
     private static final String SELECT_PLAYLISTS_BY_GENRE =
             "SELECT id, name, description FROM playlist WHERE id IN (" +
                     "SELECT ps.playlist_id FROM playlist_song ps JOIN song_genre sg ON sg.song_id = ps.song_id WHERE sg.genre_id = ?" +
@@ -37,22 +38,23 @@ public class PlaylistDAO implements IPlaylistDAO {
             "SELECT id, name, description FROM playlist WHERE id IN (" +
                     "SELECT playlist_id FROM playlist_song WHERE song_id = ?" +
                     ") ORDER BY name";
+    // Finds the entry id at a given position in a playlist, not the song id.
     private static final String SELECT_ENTRY_AT_POSITION =
             "SELECT id FROM playlist_song WHERE playlist_id = ? AND position = ?";
-
     private static final String UPDATE_PLAYLIST = "UPDATE playlist SET name = ?, description = ? WHERE id = ?";
     private static final String UPDATE_ENTRY_POSITION = "UPDATE playlist_song SET position = ? WHERE id = ?";
-    // Moves entries in a range one place towards the start (fills a gap)
+    // Moves entries in a range one place towards the start (fills a gap).
     private static final String SHIFT_ENTRIES_UP =
             "UPDATE playlist_song SET position = position - 1 WHERE playlist_id = ? AND position > ? AND position <= ?";
-    // Moves entries in a range one place towards the end (makes a gap)
+    // Moves entries in a range one place towards the end (makes a gap).
     private static final String SHIFT_ENTRIES_DOWN =
             "UPDATE playlist_song SET position = position + 1 WHERE playlist_id = ? AND position >= ? AND position < ?";
-
     private static final String DELETE_ENTRY = "DELETE FROM playlist_song WHERE id = ?";
     private static final String DELETE_PLAYLIST = "DELETE FROM playlist WHERE id = ?";
 
+    // Opens connections to the database.
     private final IDBConnector dbConnector;
+    // Reads the songs in a playlist.
     private final SongDAO songDAO;
 
     /**
@@ -67,10 +69,14 @@ public class PlaylistDAO implements IPlaylistDAO {
 
     @Override
     public void insertPlaylist(Playlist playlist) throws Exception {
+        // Opens a connection and prepares the SQL query.
+        // Both resources close automatically when this block ends.
         try (Connection c = dbConnector.getConnection();
              PreparedStatement ps = c.prepareStatement(INSERT_PLAYLIST)) {
+            // Sets the name and description for the two SQL parameters.
             ps.setString(1, playlist.getName());
             ps.setString(2, playlist.getDescription());
+            // Runs the query to save the playlist.
             ps.executeUpdate();
         }
     }
@@ -81,15 +87,18 @@ public class PlaylistDAO implements IPlaylistDAO {
              PreparedStatement ps = c.prepareStatement(INSERT_SONG_AT_END)) {
             ps.setInt(1, playlist.getId());
             ps.setInt(2, song.getId());
+            // Uses the same playlist id to find its last song position.
             ps.setInt(3, playlist.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
+            // Adds a message and keeps the error.
             throw new DataAccessException("Could not add the song to the playlist.", e);
         }
     }
 
     @Override
     public List<Playlist> getPlaylists() throws Exception {
+        // We pass null to the parameters.
         return readPlaylists(SELECT_ALL_PLAYLISTS, null);
     }
 
@@ -110,6 +119,7 @@ public class PlaylistDAO implements IPlaylistDAO {
 
     @Override
     public List<Song> getSongsOnPlaylist(Playlist playlist) throws Exception {
+        // Reuses SongDAO to read the songs instead of repeating its SQL code.
         return songDAO.getSongsOnPlaylist(playlist.getId());
     }
 
@@ -119,6 +129,7 @@ public class PlaylistDAO implements IPlaylistDAO {
              PreparedStatement ps = c.prepareStatement(UPDATE_PLAYLIST)) {
             ps.setString(1, playlist.getName());
             ps.setString(2, playlist.getDescription());
+            // The id selects which playlist to update.
             ps.setInt(3, playlist.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -129,17 +140,20 @@ public class PlaylistDAO implements IPlaylistDAO {
     @Override
     public void removeSongFromPlaylist(Playlist playlist, int position) throws Exception {
         try (Connection c = dbConnector.getConnection()) {
+            // Saves the delete and position changes together, only when we call commit.
             c.setAutoCommit(false);
             try {
+                // Finds this playlist entry, since the same song may appear more than once.
                 int entryId = findEntry(c, playlist.getId(), position);
                 try (PreparedStatement ps = c.prepareStatement(DELETE_ENTRY)) {
                     ps.setInt(1, entryId);
                     ps.executeUpdate();
                 }
-                // Close the gap: everything after the removed entry moves up one place
+                // Closes the gap. The largest int includes all later positions.
                 shift(c, SHIFT_ENTRIES_UP, playlist.getId(), position, Integer.MAX_VALUE);
                 c.commit();
             } catch (Exception e) {
+                // Undoes the changes in this transaction if any step fails.
                 c.rollback();
                 throw new DataAccessException("Could not remove the song from the playlist.", e);
             }
@@ -148,9 +162,11 @@ public class PlaylistDAO implements IPlaylistDAO {
 
     @Override
     public void moveSong(Playlist playlist, int fromPosition, int toPosition) throws Exception {
+        // If the same we do not do anything.
         if (fromPosition == toPosition) return;
 
         try (Connection c = dbConnector.getConnection()) {
+            // Keeps all position changes together so we can undo them if a step fails.
             c.setAutoCommit(false);
             try {
                 int entryId = findEntry(c, playlist.getId(), fromPosition);
@@ -161,13 +177,16 @@ public class PlaylistDAO implements IPlaylistDAO {
                     // Moving towards the start: the entries it passes move down one place
                     shift(c, SHIFT_ENTRIES_DOWN, playlist.getId(), toPosition, fromPosition);
                 }
+                // Sets the moved entry's new position after shifting the other entries.
                 try (PreparedStatement ps = c.prepareStatement(UPDATE_ENTRY_POSITION)) {
                     ps.setInt(1, toPosition);
                     ps.setInt(2, entryId);
                     ps.executeUpdate();
                 }
+                // Saves all position changes together.
                 c.commit();
             } catch (Exception e) {
+                // Restores the old positions if the move fails.
                 c.rollback();
                 throw new DataAccessException("Could not move the song.", e);
             }
@@ -175,7 +194,8 @@ public class PlaylistDAO implements IPlaylistDAO {
     }
 
     /**
-     * Runs a playlist query and loads each playlist's songs.
+     * Reads playlists and their songs using the given SQL query.
+     * Shared by the search methods so they do not repeat the same code.
      *
      * @param sql       one of the SELECT_PLAYLISTS queries
      * @param parameter the value for the query's {@code ?}, or {@code null} if it has none
@@ -184,10 +204,13 @@ public class PlaylistDAO implements IPlaylistDAO {
         List<Playlist> playlists = new ArrayList<>();
         try (Connection c = dbConnector.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
+            // Sets the search value only if the query needs one.
             if (parameter != null) ps.setObject(1, parameter);
             try (ResultSet rs = ps.executeQuery()) {
+                // Reads one database row at a time.
                 while (rs.next()) {
                     int id = rs.getInt("id");
+                    // Builds a Playlist object from the row and loads its songs.
                     playlists.add(new Playlist(id, rs.getString("name"), rs.getString("description"),
                             songDAO.getSongsOnPlaylist(id)));
                 }
@@ -197,13 +220,15 @@ public class PlaylistDAO implements IPlaylistDAO {
     }
 
     /**
-     * Returns the playlist_song id of the entry at {@code position}, or throws if there is none.
+     * Finds the entry id at the given playlist position, not the song id.
+     * Throws an exception if there is no entry at that position.
      */
     private int findEntry(Connection c, int playlistId, int position) throws Exception {
         try (PreparedStatement ps = c.prepareStatement(SELECT_ENTRY_AT_POSITION)) {
             ps.setInt(1, playlistId);
             ps.setInt(2, position);
             try (ResultSet rs = ps.executeQuery()) {
+                // next() is false when the query returns no row.
                 if (!rs.next()) {
                     throw new IllegalArgumentException("No song at position " + position + " on playlist " + playlistId);
                 }
@@ -215,7 +240,8 @@ public class PlaylistDAO implements IPlaylistDAO {
     }
 
     /**
-     * Runs SHIFT_ENTRIES_UP or SHIFT_ENTRIES_DOWN for one playlist and range.
+     * Runs the given SQL query to shift song positions in one playlist.
+     * Uses the caller's connection so the changes belong to the same transaction.
      */
     private void shift(Connection c, String sql, int playlistId, int from, int to) throws Exception {
         try (PreparedStatement ps = c.prepareStatement(sql)) {
@@ -226,9 +252,6 @@ public class PlaylistDAO implements IPlaylistDAO {
         }
     }
 
-    /**
-     * Delete playlist from all playlists
-     */
     @Override
     public void deletePlaylist(int id) throws Exception {
         try (Connection c = dbConnector.getConnection();

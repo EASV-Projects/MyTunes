@@ -9,6 +9,10 @@ import easvprojects.mytunes.dal.db.AlbumDAO;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Checks album data and uses the DAO to read and save albums.
+ */
+
 public class AlbumManager {
     private final IAlbumDAO albumDAO;
 
@@ -35,7 +39,7 @@ public class AlbumManager {
         return albumDAO.getAlbums();
     }
 
-    // updating albom's name
+    // updating album's name
     public void updateAlbum(Album album) throws Exception {
         Validation.requireNonNull(album, "Album");
         Validation.requireText(album.getName(), "Album name");

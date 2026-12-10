@@ -17,9 +17,7 @@ public class SidebarController extends BaseController {
     private final PlaylistModel playlists;
     private Navigator navigator;
 
-    /**
-     * True while the sidebar highlights something itself, so the list listener doesn't navigate.
-     */
+    // Stops navigation while changing the highlight.
     private boolean highlighting;
 
     @FXML
@@ -47,7 +45,7 @@ public class SidebarController extends BaseController {
     void init(Navigator navigator) {
         this.navigator = navigator;
     }
-
+    // Sets up the playlist list.
     @FXML
     private void initialize() {
         playlistList.setItems(playlists.getPlaylists());
@@ -60,7 +58,7 @@ public class SidebarController extends BaseController {
         });
     }
 
-
+    // Returns the sidebar root.
     @Override
     protected Node rootNode() {
         return root;
@@ -95,7 +93,6 @@ public class SidebarController extends BaseController {
     }
 
     // ================================================================ highlighting (called by MainController)
-
     void highlightSongs() {
         highlight(navSongs, null);
     }
@@ -182,6 +179,7 @@ public class SidebarController extends BaseController {
     private class PlaylistCell extends ListCell<Playlist> {
         private final ContextMenu menu = new ContextMenu();
 
+        // Adds edit and delete actions.
         PlaylistCell() {
             MenuItem edit = new MenuItem("Edit…");
             edit.setOnAction(e -> editPlaylist(getItem()));
@@ -190,7 +188,7 @@ public class SidebarController extends BaseController {
             delete.setOnAction(e -> deletePlaylist(getItem()));
             menu.getItems().addAll(edit, delete);
         }
-
+        // Updates the name and menu when this cell is reused.
         @Override
         protected void updateItem(Playlist playlist, boolean empty) {
             super.updateItem(playlist, empty);

@@ -18,13 +18,14 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
     private final PlaylistModel playlist;
     private final SearchModel search;
 
+    //stores models
     public ControllerFactory(LibraryModel library, PlayerModel player, PlaylistModel playlist, SearchModel search) {
         this.library = library;
         this.player = player;
         this.playlist = playlist;
         this.search = search;
     }
-
+    // Creates the requested controller with the models it needs.
     @Override
     public Object call(Class<?> controllerClass) {
         if (controllerClass == SongListController.class) {
