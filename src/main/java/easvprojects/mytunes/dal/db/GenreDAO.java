@@ -17,7 +17,7 @@ public class GenreDAO implements IGenreDAO {
     // SQL queries against the genre table (see schema.sql)
     private static final String INSERT_GENRE = "INSERT INTO genre (name) VALUES (?)";
     private static final String SELECT_ALL_GENRES = "SELECT id, name FROM genre ORDER BY name";
-    private static final String SELECT_GENRES_BY_NAME = "SELECT id, name FROM genre WHERE name LIKE '%' || ? || '%' ORDER BY name";
+    private static final String SELECT_GENRES_BY_NAME = "SELECT id, name FROM genre WHERE name LIKE ? ORDER BY name";
     private static final String UPDATE_GENRE = "UPDATE genre SET name = ? WHERE id = ?";
     private static final String DELETE_GENRE = "DELETE FROM genre WHERE id = ?";
 
@@ -59,7 +59,7 @@ public class GenreDAO implements IGenreDAO {
     public List<Genre> searchGenres(String query) throws Exception {
         try (Connection c = dbConnector.getConnection();
              PreparedStatement ps = c.prepareStatement(SELECT_GENRES_BY_NAME)) {
-            ps.setString(1, query);
+            ps.setString(1, "%" + query + "%");
             try (ResultSet rs = ps.executeQuery()) {
                 return readGenres(rs);
             }

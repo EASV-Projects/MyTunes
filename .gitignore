@@ -24,3 +24,5 @@ hs_err_pid*
 replay_pid*
 
 target/
+# Local database credentials
+/db.properties

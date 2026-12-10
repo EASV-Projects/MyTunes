@@ -17,7 +17,7 @@ public class ArtistDAO implements IArtistDAO {
     // SQL queries against the artist table (see schema.sql)
     private static final String INSERT_ARTIST = "INSERT INTO artist (name) VALUES (?)";
     private static final String SELECT_ALL_ARTISTS = "SELECT id, name FROM artist ORDER BY name";
-    private static final String SELECT_ARTISTS_BY_NAME = "SELECT id, name FROM artist WHERE name LIKE '%' || ? || '%' ORDER BY name";
+    private static final String SELECT_ARTISTS_BY_NAME = "SELECT id, name FROM artist WHERE name LIKE ? ORDER BY name";
     private static final String SELECT_ARTIST_BY_ID = "SELECT id, name FROM artist WHERE id = ?";
     private static final String UPDATE_ARTIST = "UPDATE artist SET name = ? WHERE id = ?";
     private static final String DELETE_ARTIST = "DELETE FROM artist WHERE id = ?";
@@ -79,7 +79,7 @@ public class ArtistDAO implements IArtistDAO {
     public List<Artist> getArtistsByName(String name) throws Exception {
         try (Connection c = dbConnector.getConnection();
              PreparedStatement ps = c.prepareStatement(SELECT_ARTISTS_BY_NAME)) {
-            ps.setString(1, name);
+            ps.setString(1, "%" + name + "%");
             try (ResultSet rs = ps.executeQuery()) {
                 return readArtists(rs);
             }

@@ -19,7 +19,7 @@ public class AlbumDAO implements IAlbumDAO {
 
     private static final String SELECT_ALL_ALBUMS = "SELECT id, name FROM album ORDER BY name";
     private static final String SELECT_ALBUMS_BY_NAME =
-            "SELECT id, name FROM album WHERE name LIKE '%' || ? || '%' ORDER BY name";
+            "SELECT id, name FROM album WHERE name LIKE ? ORDER BY name";
     private static final String SELECT_ALBUMS_BY_GENRE =
             "SELECT a.id, a.name FROM album a JOIN album_genre ag ON ag.album_id = a.id " +
                     "WHERE ag.genre_id = ? ORDER BY a.name";
@@ -87,7 +87,7 @@ public class AlbumDAO implements IAlbumDAO {
     public List<Album> getAlbumsByName(String name) throws Exception {
         try (Connection c = dbConnector.getConnection();
              PreparedStatement ps = c.prepareStatement(SELECT_ALBUMS_BY_NAME)) {
-            ps.setString(1, name);
+            ps.setString(1, "%" + name + "%");
             return readAlbums(c, ps);
         } catch (SQLException e) {
             throw new DataAccessException("Could not retrieve albums.", e);

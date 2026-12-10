@@ -2,7 +2,9 @@ package easvprojects.mytunes.dal.db;
 
 import easvprojects.mytunes.dal.IDBConnector;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
@@ -11,17 +13,28 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DBConnector implements IDBConnector {
-    private static final String DEFAULT_URL = "jdbc:sqlite:data/mytunes.db";
+    private final Properties credentials = new Properties();
 
     private final String url;
 
-    /**
-     * Connects to the app's database file, data/mytunes.db.
-     */
+    /** Connects to the existing SQL Server database using local settings. */
     public DBConnector() throws Exception {
-        new File("data").mkdirs();
-        this.url = DEFAULT_URL;
-        createTables();
+        Properties settings = new Properties();
+        Path config = Path.of("db.properties");
+        if (!Files.exists(config)) {
+            throw new IllegalStateException("Create db.properties in the project directory with url, user and password settings.");
+        }
+        try (var reader = Files.newBufferedReader(config, StandardCharsets.UTF_8)) {
+            settings.load(reader);
+        }
+        url = settings.getProperty("url", "").trim();
+        String user = settings.getProperty("user", "").trim();
+        String password = settings.getProperty("password", "");
+        if (!url.startsWith("jdbc:sqlserver://") || user.isEmpty() || password.isEmpty()) {
+            throw new IllegalStateException("Set the SQL Server URL, user and password in db.properties.");
+        }
+        credentials.setProperty("user", user);
+        credentials.setProperty("password", password);
     }
 
     /**
@@ -55,14 +68,22 @@ public class DBConnector implements IDBConnector {
 
     @Override
     public Connection getConnection() throws SQLException {
-        Connection c = DriverManager.getConnection(url);
-        try (Statement s = c.createStatement()) {
-            s.execute("PRAGMA foreign_keys = ON");   // SQLite has FKs off by default
+        Connection c = DriverManager.getConnection(url, credentials);
+        if (url.startsWith("jdbc:sqlite:")) {
+            try (Statement s = c.createStatement()) {
+                s.execute("PRAGMA foreign_keys = ON");
+            } catch (SQLException e) {
+                c.close();
+                throw e;
+            }
         }
         return c;
     }
 
     public void createTables() throws Exception {
+        if (!url.startsWith("jdbc:sqlite:")) {
+            throw new IllegalStateException("SQL Server schema is managed separately.");
+        }
         try (Connection c = getConnection()) {
             createTables(c);
         }
