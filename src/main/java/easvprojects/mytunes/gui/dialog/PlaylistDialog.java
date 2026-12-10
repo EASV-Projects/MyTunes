@@ -14,7 +14,13 @@ import java.util.Objects;
  * Pass the entered data to the given save action.
  */
 public class PlaylistDialog extends FormDialog {
-    // Sets up the form with empty fields or the existing playlist data.
+    /**
+     * Sets up the form with empty fields or the existing playlist data.
+     *
+     * @param owner the window that owns this dialog
+     * @param existing the playlist to edit, or null to create a new one
+     * @param saveAction the action used to save the entered data
+     */
     public PlaylistDialog(Window owner, Playlist existing, SaveAction<PlaylistData> saveAction) {
         // Uses different title and button text for creating and editing.
         super(owner, existing == null ? "New playlist" : "Edit playlist", existing == null ? "Create" : "Save");
@@ -42,7 +48,12 @@ public class PlaylistDialog extends FormDialog {
         });
     }
 
-    // Holds the entered name and description together for saving.
+    /**
+     * Holds the entered name and description together for saving.
+     *
+     * @param name the entered playlist name
+     * @param description the entered playlist description
+     */
     public record PlaylistData(String name, String description) {
     }
 

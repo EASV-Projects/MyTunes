@@ -199,6 +199,8 @@ public class PlaylistDAO implements IPlaylistDAO {
      *
      * @param sql       one of the SELECT_PLAYLISTS queries
      * @param parameter the value for the query's {@code ?}, or {@code null} if it has none
+     * @return the playlists with their songs, or an empty list if none match
+     * @throws Exception if the playlists or their songs could not be read
      */
     private List<Playlist> readPlaylists(String sql, Object parameter) throws Exception {
         List<Playlist> playlists = new ArrayList<>();
@@ -222,6 +224,13 @@ public class PlaylistDAO implements IPlaylistDAO {
     /**
      * Finds the entry id at the given playlist position, not the song id.
      * Throws an exception if there is no entry at that position.
+     *
+     * @param c the open database connection
+     * @param playlistId the playlist id
+     * @param position the entry position, starting at 0
+     * @return the id of the playlist entry
+     * @throws IllegalArgumentException if no entry exists at the given position
+     * @throws Exception if the entry could not be read
      */
     private int findEntry(Connection c, int playlistId, int position) throws Exception {
         try (PreparedStatement ps = c.prepareStatement(SELECT_ENTRY_AT_POSITION)) {
@@ -242,6 +251,13 @@ public class PlaylistDAO implements IPlaylistDAO {
     /**
      * Runs the given SQL query to shift song positions in one playlist.
      * Uses the caller's connection so the changes belong to the same transaction.
+     *
+     * @param c the open database connection
+     * @param sql the query to move positions up or down
+     * @param playlistId the playlist id
+     * @param from the lower position limit used by the query
+     * @param to the upper position limit used by the query
+     * @throws Exception if the positions could not be updated
      */
     private void shift(Connection c, String sql, int playlistId, int from, int to) throws Exception {
         try (PreparedStatement ps = c.prepareStatement(sql)) {

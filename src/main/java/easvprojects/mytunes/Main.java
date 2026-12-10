@@ -32,6 +32,11 @@ public class Main extends Application {
     /**
      * Builds the main window's scene on top of the given database.
      * Public so the app can also be started on a different database (e.g. for a demo).
+     *
+     * @param db the database connector used by the managers
+     * @param player the model used for music playback
+     * @return the main window's scene
+     * @throws IOException if the FXML views could not be loaded
      */
     public static Scene createScene(IDBConnector db, PlayerModel player) throws IOException {
         SongManager songManager = new SongManager(db);

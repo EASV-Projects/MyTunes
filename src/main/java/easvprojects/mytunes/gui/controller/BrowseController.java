@@ -60,6 +60,9 @@ public class BrowseController extends BaseController {
     /**
      * Loads the catalog and shows the selected section.
      * Returns false if loading failed, so the caller can keep the current page.
+     *
+     * @param currentBrowse the section to show: artists, albums or genres
+     * @return true if the catalog loaded, or false if loading failed
      */
     public boolean show(BrowseKind currentBrowse) {
         // Lets the lambda report success.
@@ -149,7 +152,12 @@ public class BrowseController extends BaseController {
     }
 
 
-    // Builds tiles for any catalog type.
+    /**
+     * Builds tiles for any catalog type.
+     *
+     * @param items the artists, albums or genres to show
+     * @throws Exception if the data needed to build the tiles could not be read
+     */
     private void showItems(List<?> items) throws Exception {
         browseEmptyLabel.setText("No " + browseKind.title.toLowerCase(Locale.ROOT) + " yet");
         browseEmptyLabel.setVisible(items.isEmpty());

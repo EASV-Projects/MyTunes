@@ -18,14 +18,27 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
     private final PlaylistModel playlist;
     private final SearchModel search;
 
-    //stores models
+    /**
+     * stores models
+     *
+     * @param library the model for library data
+     * @param player the model for music playback
+     * @param playlist the model for playlist data
+     * @param search the model for searching
+     */
     public ControllerFactory(LibraryModel library, PlayerModel player, PlaylistModel playlist, SearchModel search) {
         this.library = library;
         this.player = player;
         this.playlist = playlist;
         this.search = search;
     }
-    // Creates the requested controller with the models it needs.
+    /**
+     * Creates the requested controller with the models it needs.
+     *
+     * @param controllerClass the controller class requested by FXMLLoader
+     * @return the new controller with its models
+     * @throws IllegalArgumentException if the controller class is not supported
+     */
     @Override
     public Object call(Class<?> controllerClass) {
         if (controllerClass == SongListController.class) {

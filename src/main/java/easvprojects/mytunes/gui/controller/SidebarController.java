@@ -41,11 +41,15 @@ public class SidebarController extends BaseController {
 
     /**
      * Called by MainController once all views are loaded.
+     *
+     * @param navigator the object used to switch pages
      */
     void init(Navigator navigator) {
         this.navigator = navigator;
     }
-    // Sets up the playlist list.
+    /**
+     * Sets up the playlist list.
+     */
     @FXML
     private void initialize() {
         playlistList.setItems(playlists.getPlaylists());
@@ -58,7 +62,11 @@ public class SidebarController extends BaseController {
         });
     }
 
-    // Returns the sidebar root.
+    /**
+     * Returns the sidebar root.
+     *
+     * @return the sidebar root node
+     */
     @Override
     protected Node rootNode() {
         return root;
@@ -141,6 +149,8 @@ public class SidebarController extends BaseController {
 
     /**
      * Asks for a new playlist and opens it. Returns the new playlist, or null if cancelled.
+     *
+     * @return the created playlist, or null if the dialog was not saved
      */
     Playlist createPlaylist() {
         Playlist[] created = new Playlist[1];
@@ -179,7 +189,9 @@ public class SidebarController extends BaseController {
     private class PlaylistCell extends ListCell<Playlist> {
         private final ContextMenu menu = new ContextMenu();
 
-        // Adds edit and delete actions.
+        /**
+         * Adds edit and delete actions.
+         */
         PlaylistCell() {
             MenuItem edit = new MenuItem("Edit…");
             edit.setOnAction(e -> editPlaylist(getItem()));
@@ -188,7 +200,12 @@ public class SidebarController extends BaseController {
             delete.setOnAction(e -> deletePlaylist(getItem()));
             menu.getItems().addAll(edit, delete);
         }
-        // Updates the name and menu when this cell is reused.
+        /**
+         * Updates the name and menu when this cell is reused.
+         *
+         * @param playlist the playlist to show in this cell
+         * @param empty true if the cell is empty
+         */
         @Override
         protected void updateItem(Playlist playlist, boolean empty) {
             super.updateItem(playlist, empty);
