@@ -28,8 +28,7 @@ public class PlaylistDAO implements IPlaylistDAO {
                     "SELECT ?, ?, COALESCE(MAX(position) + 1, 0) FROM playlist_song WHERE playlist_id = ?";
     private static final String SELECT_ALL_PLAYLISTS = "SELECT id, name, description FROM playlist ORDER BY name";
     private static final String SELECT_PLAYLISTS_BY_NAME =
-            "SELECT id, name, description FROM playlist WHERE name LIKE '%' || ? || '%' ORDER BY name";
-    // Finds playlists with at least one song of the given genre.
+            "SELECT id, name, description FROM playlist WHERE name LIKE ? ORDER BY name";
     private static final String SELECT_PLAYLISTS_BY_GENRE =
             "SELECT id, name, description FROM playlist WHERE id IN (" +
                     "SELECT ps.playlist_id FROM playlist_song ps JOIN song_genre sg ON sg.song_id = ps.song_id WHERE sg.genre_id = ?" +
@@ -104,7 +103,7 @@ public class PlaylistDAO implements IPlaylistDAO {
 
     @Override
     public List<Playlist> getPlaylistByName(String name) throws Exception {
-        return readPlaylists(SELECT_PLAYLISTS_BY_NAME, name);
+        return readPlaylists(SELECT_PLAYLISTS_BY_NAME, "%" + name + "%");
     }
 
     @Override

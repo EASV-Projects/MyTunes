@@ -12,6 +12,7 @@ module easvprojects.mytunes {
     requires eu.hansolo.tilesfx;
     requires com.almasb.fxgl.all;
     requires java.sql;
+    requires com.microsoft.sqlserver.jdbc;
     requires jdk.compiler;
     requires javafx.base;
 

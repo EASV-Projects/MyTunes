@@ -2,69 +2,62 @@ package easvprojects.mytunes.dal.db;
 
 import easvprojects.mytunes.dal.IDBConnector;
 
-import java.io.File;
-import java.io.InputStream;
+import java.io.IOException;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.Properties;
 
+/**
+ * Opens connections to the MyTunes database on SQL Server.
+ * <p>
+ * The URL, user and password are read from db.properties in the project directory.
+ * That file is not in Git, so the password is never pushed to GitHub.
+ */
 public class DBConnector implements IDBConnector {
-    private static final String DEFAULT_URL = "jdbc:sqlite:data/mytunes.db";
+    private static final Path SETTINGS_FILE = Path.of("db.properties");
 
     private final String url;
+    private final Properties credentials = new Properties();
 
     /**
-     * Connects to the app's database file, data/mytunes.db.
-     */
-    public DBConnector() throws Exception {
-        new File("data").mkdirs();
-        this.url = DEFAULT_URL;
-        createTables();
-    }
-
-    /**
-     * Connects to the database at the given JDBC URL.
-     * Used by the tests to work on a throwaway database instead of the real one.
+     * Reads the connection settings from db.properties.
      *
-     * @param url a JDBC URL, for example {@code jdbc:sqlite:C:/temp/test.db}
+     * @throws IllegalStateException if the file is missing or a setting is empty
+     * @throws IOException           if the file cannot be read
      */
-    public DBConnector(String url) throws Exception {
-        this.url = url;
-        createTables();
+    public DBConnector() throws IOException {
+        if (!Files.exists(SETTINGS_FILE)) {
+            throw new IllegalStateException(
+                    "Create db.properties in the project directory with url, user and password settings.");
+        }
+
+        Properties settings = new Properties();
+        try (Reader reader = Files.newBufferedReader(SETTINGS_FILE, StandardCharsets.UTF_8)) {
+            settings.load(reader);
+        }
+
+        url = settings.getProperty("url", "").trim();
+        String user = settings.getProperty("user", "").trim();
+        String password = settings.getProperty("password", "");
+
+        if (!url.startsWith("jdbc:sqlserver://") || user.isEmpty() || password.isEmpty()) {
+            throw new IllegalStateException("Set the SQL Server url, user and password in db.properties.");
+        }
+
+        credentials.setProperty("user", user);
+        credentials.setProperty("password", password);
     }
 
     /**
-     * Runs schema.sql on the given connection.
-     * Package-private and static so the test's InMemoryDBConnector can build the same tables.
+     * Opens a new connection. The caller must close it (use try-with-resources).
      */
-    static void createTables(Connection c) throws Exception {
-        String sql;
-
-        try (InputStream in = DBConnector.class.getResourceAsStream("schema.sql")) {
-            sql = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        }
-
-        try (Statement s = c.createStatement()) {
-            for (String stmt : sql.split(";")) {
-                if (!stmt.isBlank()) s.execute(stmt);
-            }
-        }
-    }
-
     @Override
     public Connection getConnection() throws SQLException {
-        Connection c = DriverManager.getConnection(url);
-        try (Statement s = c.createStatement()) {
-            s.execute("PRAGMA foreign_keys = ON");   // SQLite has FKs off by default
-        }
-        return c;
-    }
-
-    public void createTables() throws Exception {
-        try (Connection c = getConnection()) {
-            createTables(c);
-        }
+        return DriverManager.getConnection(url, credentials);
     }
 }

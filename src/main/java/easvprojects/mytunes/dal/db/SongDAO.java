@@ -28,11 +28,11 @@ public class SongDAO implements ISongDAO {
     private static final String INSERT_SONG_GENRE = "INSERT INTO song_genre (song_id, genre_id) VALUES (?, ?)";
 
     private static final String SELECT_ALL_SONGS = SELECT_SONG + " ORDER BY s.title";
-    private static final String SELECT_SONGS_BY_TITLE = SELECT_SONG + " WHERE s.title LIKE '%' || ? || '%' ORDER BY s.title";
-    private static final String SELECT_SONGS_BY_ARTIST_NAME = SELECT_SONG + " WHERE ar.name LIKE '%' || ? || '%' ORDER BY s.title";
-    private static final String SELECT_SONGS_BY_ALBUM_NAME = SELECT_SONG + " WHERE al.name LIKE '%' || ? || '%' ORDER BY s.title";
+    private static final String SELECT_SONGS_BY_TITLE = SELECT_SONG + " WHERE s.title LIKE ? ORDER BY s.title";
+    private static final String SELECT_SONGS_BY_ARTIST_NAME = SELECT_SONG + " WHERE ar.name LIKE ? ORDER BY s.title";
+    private static final String SELECT_SONGS_BY_ALBUM_NAME = SELECT_SONG + " WHERE al.name LIKE ? ORDER BY s.title";
     private static final String SELECT_SONGS_BY_GENRE_NAME = SELECT_SONG +
-            " WHERE s.id IN (SELECT sg.song_id FROM song_genre sg JOIN genre g ON g.id = sg.genre_id WHERE g.name LIKE '%' || ? || '%')" +
+            " WHERE s.id IN (SELECT sg.song_id FROM song_genre sg JOIN genre g ON g.id = sg.genre_id WHERE g.name LIKE ?)" +
             " ORDER BY s.title";
     private static final String SELECT_SONGS_BY_ARTIST = SELECT_SONG + " WHERE s.artist_id = ? ORDER BY s.title";
     private static final String SELECT_SONGS_BY_ALBUM = SELECT_SONG + " WHERE s.album_id = ? ORDER BY s.title";
@@ -41,7 +41,6 @@ public class SongDAO implements ISongDAO {
     private static final String SELECT_SONG_BY_ID = SELECT_SONG + " WHERE s.id = ?";
     private static final String SELECT_SONGS_ON_PLAYLIST = SELECT_SONG +
             " JOIN playlist_song ps ON ps.song_id = s.id WHERE ps.playlist_id = ? ORDER BY ps.position";
-    private static final String SELECT_FAVORITE_SONGS_ON_PLAYLIST = SELECT_SONG + "JOIN favorite_songs fs ON fs.song_id = s.id";
     private static final String SELECT_GENRES_FOR_SONG =
             "SELECT g.id, g.name FROM genre g JOIN song_genre sg ON sg.genre_id = g.id WHERE sg.song_id = ? ORDER BY g.name";
 
@@ -107,7 +106,7 @@ public class SongDAO implements ISongDAO {
         };
         try (Connection c = dbConnector.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, query);
+            ps.setString(1, "%" + query + "%");
             return readSongs(c, ps);
         } catch (SQLException e) {
             throw new DataAccessException("Could not search for songs.", e);
@@ -144,13 +143,6 @@ public class SongDAO implements ISongDAO {
      */
     List<Song> getSongsOnPlaylist(int playlistId) throws Exception {
         return getSongsWhereIdIs(SELECT_SONGS_ON_PLAYLIST, playlistId);
-    }
-
-    List<Song> getFavoriteSongs() throws Exception {
-        try (Connection c = dbConnector.getConnection();
-             PreparedStatement ps = c.prepareStatement(SELECT_FAVORITE_SONGS_ON_PLAYLIST)) {
-            return readSongs(c, ps);
-        }
     }
 
     @Override
