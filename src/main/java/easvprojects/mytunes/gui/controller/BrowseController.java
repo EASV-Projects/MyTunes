@@ -60,14 +60,19 @@ public class BrowseController extends BaseController {
     /**
      * Loads the catalog and shows the selected section.
      * Returns false if loading failed, so the caller can keep the current page.
+     *
+     * @param currentBrowse the section to show: artists, albums or genres
+     * @return true if the catalog loaded, or false if loading failed
      */
     public boolean show(BrowseKind currentBrowse) {
+        // Lets the lambda report success.
         boolean[] loaded = {false};
         run("Could not load catalog", () -> {
             libraryModel.loadCatalog();
             loaded[0] = true;
         });
         if (!loaded[0]) {
+            // Keeps the current page.
             return false;
         }
 
@@ -104,11 +109,13 @@ public class BrowseController extends BaseController {
         ).showAndSave();
 
         if (saved) {
+            // Updates other catalog views.
             navigator.catalogChanged();
         }
     }
 
     public void deleteItem(Object item) {
+        // Explains what deletion changes.
         String consequence = switch (item) {
             case Artist a -> "The artist will be deleted. Songs will be kept without an artist.";
             case Album a -> "The album will be deleted. Songs will be kept without an album.";
@@ -127,6 +134,7 @@ public class BrowseController extends BaseController {
                 default -> throw new IllegalArgumentException("Unsupported catalog item");
             }
             if (navigator.isShowing(item)) {
+                // Leaves the deleted item page.
                 navigator.showBrowse(kind);
             } else {
                 navigator.catalogChanged();
@@ -144,6 +152,12 @@ public class BrowseController extends BaseController {
     }
 
 
+    /**
+     * Builds tiles for any catalog type.
+     *
+     * @param items the artists, albums or genres to show
+     * @throws Exception if the data needed to build the tiles could not be read
+     */
     private void showItems(List<?> items) throws Exception {
         browseEmptyLabel.setText("No " + browseKind.title.toLowerCase(Locale.ROOT) + " yet");
         browseEmptyLabel.setVisible(items.isEmpty());
@@ -162,6 +176,7 @@ public class BrowseController extends BaseController {
             VBox tile = new VBox(10, Avatars.circle(itemName(item), 80), itemLabel, countLabel);
             tile.setOnContextMenuRequested(event -> {
                 menu.show(tile, event.getScreenX(), event.getScreenY());
+                // Stop the event spreading further.
                 event.consume();
             });
             tile.getStyleClass().add("tile");
