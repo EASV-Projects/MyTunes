@@ -21,6 +21,9 @@ abstract class BaseController {
         node.setManaged(shown);
     }
 
+    /**
+     * Turns a number of songs into the count text shown under a tile, e.g. "1 song" or "3 songs".
+     */
     protected static String songCount(int count) {
         return count == 1 ? "1 song" : count + " songs";
     }
@@ -51,6 +54,9 @@ abstract class BaseController {
                 consequence + "\nThis can't be undone.", "Delete");
     }
 
+    /**
+     * Returns the window this view is in, used to open dialogs next to it.
+     */
     protected Window window() {
         Node root = rootNode();
         return root == null || root.getScene() == null ? null : root.getScene().getWindow();

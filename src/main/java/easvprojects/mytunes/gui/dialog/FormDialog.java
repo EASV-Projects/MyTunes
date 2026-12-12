@@ -20,6 +20,13 @@ public abstract class FormDialog extends Dialog<Boolean> {
     private final ButtonType saveButtonType;
     private final Label errorLabel = new Label();
 
+    /**
+     * Sets up the dialog window, the save button and the error label.
+     *
+     * @param owner    the window that owns this dialog
+     * @param header   the dialog header
+     * @param saveText the text on the save button
+     */
     protected FormDialog(Window owner, String header, String saveText) {
         initOwner(owner);
         setTitle("MyTunes");
@@ -76,6 +83,9 @@ public abstract class FormDialog extends Dialog<Boolean> {
         getDialogPane().setContent(content);
     }
 
+    /**
+     * Returns the dialog's save button.
+     */
     protected Button getSaveButton() {
         return (Button) getDialogPane().lookupButton(saveButtonType);
     }
@@ -95,6 +105,9 @@ public abstract class FormDialog extends Dialog<Boolean> {
         });
     }
 
+    /**
+     * Shows the save failure message below the form and grows the dialog for it.
+     */
     private void showError(String message) {
         errorLabel.setText(message);
         errorLabel.setManaged(true);
@@ -107,6 +120,12 @@ public abstract class FormDialog extends Dialog<Boolean> {
      */
     @FunctionalInterface
     public interface SaveAction<T> {
+        /**
+         * Saves the given value.
+         *
+         * @param value the value to save
+         * @throws Exception if saving failed
+         */
         void save(T value) throws Exception;
     }
 
@@ -114,6 +133,11 @@ public abstract class FormDialog extends Dialog<Boolean> {
      * Thrown inside the dialog when saving failed; carries the message to show.
      */
     private static final class SaveFailed extends RuntimeException {
+        /**
+         * Creates the failure with the message to show.
+         *
+         * @param message the message to show to the user
+         */
         SaveFailed(String message) {
             super(message);
         }

@@ -21,6 +21,13 @@ enum BrowseKind {
      */
     final String addText;
 
+    /**
+     * Saves the text shown on the page for this kind.
+     *
+     * @param title   the page heading, e.g. "Artists"
+     * @param singular the singular word, e.g. "artist"
+     * @param addText the text on the add button
+     */
     BrowseKind(String title, String singular, String addText) {
         this.title = title;
         this.singular = singular;

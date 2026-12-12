@@ -38,6 +38,9 @@ public final class Theme {
         return icon;
     }
 
+    /**
+     * Loads the URL of a stylesheet resource, failing clearly when it is missing.
+     */
     private static String load(String path) {
         URL url = Objects.requireNonNull(Theme.class.getResource(path), "Missing stylesheet " + path);
         return url.toExternalForm();

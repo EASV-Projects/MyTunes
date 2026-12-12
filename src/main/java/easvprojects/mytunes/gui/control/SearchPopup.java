@@ -63,7 +63,12 @@ public class SearchPopup extends StackPane {
     private Node focusBeforeOpening;
 
     /**
-     * @param background the app layout behind the popup; it is blurred while the popup is open
+     * Builds the popup around the app layout behind it.
+     *
+     * @param model       the model that searches the library
+     * @param background  the app layout behind the popup; it is blurred while the popup is open
+     * @param listener    decides what happens when a result is opened
+     * @param quickActions the shortcuts shown on the start page
      */
     public SearchPopup(SearchModel model, Node background, Listener listener, List<QuickAction> quickActions) {
         this.model = model;
@@ -93,11 +98,17 @@ public class SearchPopup extends StackPane {
         input.addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
     }
 
+    /**
+     * Returns the "artist · album" text shown under a song result.
+     */
     private static String songDetails(Song song) {
         String artist = song.getArtist() == null ? "Unknown artist" : song.getArtist().getName();
         return song.getAlbum() == null ? artist : artist + " · " + song.getAlbum().getName();
     }
 
+    /**
+     * Wraps an icon in the square box used at the start of a row.
+     */
     private static Node iconBox(String icon) {
         Region graphic = Theme.icon(icon);
         graphic.getStyleClass().add("icon-small");
@@ -108,20 +119,29 @@ public class SearchPopup extends StackPane {
         return box;
     }
 
-    // ================================================================ open / close
+    /** open / close. */
 
+    /**
+     * Creates the small grey meta text at the end of a row.
+     */
     private static Label meta(String text) {
         Label label = new Label(text);
         label.getStyleClass().add("search-row-meta");
         return label;
     }
 
+    /**
+     * Creates the keyboard key badge, e.g. "ESC".
+     */
     private static Label keyHint(String key) {
         Label label = new Label(key);
         label.getStyleClass().add("kbd");
         return label;
     }
 
+    /**
+     * Creates a "key + text" hint pair for the footer.
+     */
     private static Node hint(String key, String text) {
         Label label = new Label(text);
         label.getStyleClass().add("search-footer-text");
@@ -130,14 +150,20 @@ public class SearchPopup extends StackPane {
         return hint;
     }
 
+    /**
+     * Creates the horizontal line between sections.
+     */
     private static Region divider() {
         Region line = new Region();
         line.getStyleClass().add("search-divider");
         return line;
     }
 
-    // ================================================================ layout
+    /** layout. */
 
+    /**
+     * True while the popup is open.
+     */
     public boolean isShowing() {
         return isVisible();
     }
@@ -161,6 +187,9 @@ public class SearchPopup extends StackPane {
         Platform.runLater(input::requestFocus);
     }
 
+    /**
+     * Closes the popup and restores the focus it had before.
+     */
     public void hide() {
         if (!isShowing()) {
             return;
@@ -173,6 +202,9 @@ public class SearchPopup extends StackPane {
         }
     }
 
+    /**
+     * Fades the popup in and grows the card to its full size.
+     */
     private void animateIn() {
         FadeTransition fade = new FadeTransition(Duration.millis(140), this);
         fade.setFromValue(0);
@@ -185,6 +217,9 @@ public class SearchPopup extends StackPane {
         new ParallelTransition(fade, scale).play();
     }
 
+    /**
+     * Builds the search input line at the top of the card.
+     */
     private Node createHeader() {
         input.getStyleClass().add("search-input");
         input.setPromptText("Search songs, artists, albums or playlists…");
@@ -196,8 +231,11 @@ public class SearchPopup extends StackPane {
         return header;
     }
 
-    // ================================================================ results
+    /** results. */
 
+    /**
+     * Builds the category chips that filter the results.
+     */
     private Node createChips() {
         Label lookingFor = new Label("I'm looking for…");
         lookingFor.getStyleClass().add("search-chips-label");
@@ -223,6 +261,9 @@ public class SearchPopup extends StackPane {
         return chips;
     }
 
+    /**
+     * Creates one category chip, optionally with an icon.
+     */
     private ToggleButton chip(String text, String icon, Category category) {
         ToggleButton chip = new ToggleButton(text);
         chip.getStyleClass().add("search-chip");
@@ -237,6 +278,9 @@ public class SearchPopup extends StackPane {
         return chip;
     }
 
+    /**
+     * Builds the scrollable area that holds the result rows.
+     */
     private Node createResults() {
         resultsBox.getStyleClass().add("search-results");
         scroll.getStyleClass().add("search-scroll");
@@ -247,6 +291,9 @@ public class SearchPopup extends StackPane {
         return scroll;
     }
 
+    /**
+     * Builds the footer with the keyboard hints.
+     */
     private Node createFooter() {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -260,6 +307,9 @@ public class SearchPopup extends StackPane {
         return footer;
     }
 
+    /**
+     * Returns the category the selected chip stands for.
+     */
     private Category selectedCategory() {
         return categoryGroup.getSelectedToggle() == null
                 ? Category.ALL : (Category) categoryGroup.getSelectedToggle().getUserData();
@@ -286,7 +336,7 @@ public class SearchPopup extends StackPane {
         scroll.setVvalue(0);
     }
 
-    // ================================================================ rows
+    /** rows. */
 
     /**
      * Before typing: recent searches and quick actions.
@@ -302,6 +352,9 @@ public class SearchPopup extends StackPane {
         addQuickActions(quickActions);
     }
 
+    /**
+     * Builds the result rows for the given search results, grouped by type.
+     */
     private void showResults(String query, Results results) {
         if (results.isEmpty()) {
             Label none = new Label("No results for “" + query + "”");
@@ -361,6 +414,9 @@ public class SearchPopup extends StackPane {
         addQuickActions(quickActions.stream().filter(a -> a.label().toLowerCase().contains(lower)).toList());
     }
 
+    /**
+     * Adds the given quick actions as a section.
+     */
     private void addQuickActions(List<QuickAction> actions) {
         if (actions.isEmpty()) {
             return;
@@ -384,6 +440,9 @@ public class SearchPopup extends StackPane {
         action.run();
     }
 
+    /**
+     * Adds the section heading (and the result count, when positive).
+     */
     private void addSection(String title, int count) {
         Label label = new Label(title);
         label.getStyleClass().add("search-section-title");
@@ -397,6 +456,9 @@ public class SearchPopup extends StackPane {
         resultsBox.getChildren().add(section);
     }
 
+    /**
+     * Adds one selectable row to the results and wires up its selection.
+     */
     private void addRow(Node leading, String title, String subtitle, Node trailing, Runnable action, boolean hasArrow) {
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("search-row-title");
@@ -437,8 +499,11 @@ public class SearchPopup extends StackPane {
         resultsBox.getChildren().add(box);
     }
 
-    // ================================================================ small pieces
+    /** small pieces. */
 
+    /**
+     * Moves the highlighted row to the given index.
+     */
     private void select(int index) {
         if (selectedIndex >= 0 && selectedIndex < rows.size()) {
             rows.get(selectedIndex).node().pseudoClassStateChanged(SELECTED, false);
@@ -449,6 +514,9 @@ public class SearchPopup extends StackPane {
         }
     }
 
+    /**
+     * Handles the arrow keys, Enter and Esc on the search input.
+     */
     private void onKeyPressed(KeyEvent e) {
         switch (e.getCode()) {
             case DOWN -> move(1);
@@ -466,6 +534,9 @@ public class SearchPopup extends StackPane {
         e.consume();
     }
 
+    /**
+     * Moves the selection one place, wrapping around at the ends.
+     */
     private void move(int step) {
         if (rows.isEmpty()) {
             return;
@@ -496,12 +567,24 @@ public class SearchPopup extends StackPane {
      * What to do when the user opens a result.
      */
     public interface Listener {
+        /**
+         * Plays the given song from a list of search results.
+         */
         void playSong(List<Song> songs, int index);
 
+        /**
+         * Opens the artist page.
+         */
         void openArtist(Artist artist);
 
+        /**
+         * Opens the album page.
+         */
         void openAlbum(Album album);
 
+        /**
+         * Opens the playlist page.
+         */
         void openPlaylist(Playlist playlist);
 
         /**
@@ -509,6 +592,9 @@ public class SearchPopup extends StackPane {
          */
         void showAllSongs(String query);
 
+        /**
+         * Shows that the search failed.
+         */
         void searchFailed(Exception e);
     }
 

@@ -1,3 +1,10 @@
+/**
+ * MyTunes, a JavaFX desktop music player.
+ * <p>
+ * Requires the JavaFX, UI and JDBC modules listed below and opens the
+ * controller, business entity, DAO and manager packages to the modules
+ * that need reflection-based access (FXML, JUnit).
+ */
 module easvprojects.mytunes {
     requires javafx.controls;
     requires javafx.fxml;

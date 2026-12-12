@@ -17,7 +17,7 @@ public class SidebarController extends BaseController {
     private final PlaylistModel playlists;
     private Navigator navigator;
 
-    // Stops navigation while changing the highlight.
+    /** Stops navigation while changing the highlight. */
     private boolean highlighting;
 
     @FXML
@@ -35,6 +35,11 @@ public class SidebarController extends BaseController {
     @FXML
     private ListView<Playlist> playlistList;
 
+    /**
+     * Creates the controller with the model it needs.
+     *
+     * @param playlists the model for playlist data
+     */
     public SidebarController(PlaylistModel playlists) {
         this.playlists = playlists;
     }
@@ -73,38 +78,59 @@ public class SidebarController extends BaseController {
     }
 
 
-    // ================================================================ navigation buttons
+    /** navigation buttons. */
 
     @FXML
+    /**
+     * Shows the library's songs page.
+     */
     private void onShowSongs() {
         navigator.showAllSongs();
     }
 
     @FXML
+    /**
+     * Shows the artists page.
+     */
     private void onShowArtists() {
         navigator.showBrowse(BrowseKind.ARTISTS);
     }
 
     @FXML
+    /**
+     * Shows the albums page.
+     */
     private void onShowAlbums() {
         navigator.showBrowse(BrowseKind.ALBUMS);
     }
 
     @FXML
+    /**
+     * Shows the genres page.
+     */
     private void onShowGenres() {
         navigator.showBrowse(BrowseKind.GENRES);
     }
 
     @FXML
+    /**
+     * Asks for a new playlist's details and opens it.
+     */
     private void onNewPlaylist() {
         createPlaylist();
     }
 
-    // ================================================================ highlighting (called by MainController)
+    /** highlighting (called by MainController). */
+    /**
+     * Highlights the songs button in the sidebar.
+     */
     void highlightSongs() {
         highlight(navSongs, null);
     }
 
+    /**
+     * Highlights the button of the given catalog section.
+     */
     void highlightBrowse(BrowseKind kind) {
         highlight(switch (kind) {
             case ARTISTS -> navArtists;
@@ -113,6 +139,9 @@ public class SidebarController extends BaseController {
         }, null);
     }
 
+    /**
+     * Selects the given playlist in the playlist list.
+     */
     void highlightPlaylist(Playlist playlist) {
         highlight(null, playlist);
     }
@@ -124,6 +153,10 @@ public class SidebarController extends BaseController {
         highlight(null, null);
     }
 
+    /**
+     * Selects the matching navigation button and playlist in the sidebar.
+     * Passes null for the value that should be deselected.
+     */
     private void highlight(ToggleButton navButton, Playlist playlist) {
         highlighting = true;
         try {
@@ -145,7 +178,7 @@ public class SidebarController extends BaseController {
         }
     }
 
-    // ================================================================ playlists
+    /** playlists. */
 
     /**
      * Asks for a new playlist and opens it. Returns the new playlist, or null if cancelled.
@@ -163,6 +196,10 @@ public class SidebarController extends BaseController {
         return created[0];
     }
 
+    /**
+     * Asks for a new name and description and renames the playlist.
+     * Refreshes the page when it was open.
+     */
     void editPlaylist(Playlist playlist) {
         boolean wasOpen = navigator.isShowing(playlist);
         Playlist[] updated = new Playlist[1];
@@ -173,6 +210,10 @@ public class SidebarController extends BaseController {
         }
     }
 
+    /**
+     * Asks for confirmation and deletes the playlist.
+     * The songs on it are kept.
+     */
     void deletePlaylist(Playlist playlist) {
         if (confirmDelete(playlist.getName(), "The songs on it are not deleted.")) {
             boolean wasOpen = navigator.isShowing(playlist);

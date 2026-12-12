@@ -99,12 +99,22 @@ public class SongListController extends BaseController {
     @FXML
     private TableColumn<Song, String> colTime;
 
+    /**
+     * Creates the controller with the models it needs.
+     *
+     * @param library   the model for library data
+     * @param playlists the model for playlist data
+     * @param player    the model for music playback
+     */
     public SongListController(LibraryModel library, PlaylistModel playlists, PlayerModel player) {
         this.library = library;
         this.playlists = playlists;
         this.player = player;
     }
 
+    /**
+     * Returns the id of the given item, or null if it has no id.
+     */
     private static Integer idOf(Object item) {
         if (item instanceof Playlist p) return p.getId();
         if (item instanceof Artist a) return a.getId();
@@ -113,6 +123,9 @@ public class SongListController extends BaseController {
         return null;
     }
 
+    /**
+     * Fixes a column to the given width so it can no longer be resized.
+     */
     private static void fixWidth(TableColumn<?, ?> column, double width) {
         column.setMinWidth(width);
         column.setPrefWidth(width);
@@ -120,10 +133,16 @@ public class SongListController extends BaseController {
         column.setResizable(false);
     }
 
+    /**
+     * Wraps text in a read-only string wrapper, turning null into an empty string.
+     */
     private static ReadOnlyStringWrapper text(String value) {
         return new ReadOnlyStringWrapper(value == null ? "" : value);
     }
 
+    /**
+     * Returns the song's genre names as one "a, b" text, or an empty string.
+     */
     private static String genreNames(Song song) {
         if (song.getGenres() == null) {
             return "";
@@ -131,21 +150,29 @@ public class SongListController extends BaseController {
         return song.getGenres().stream().map(Genre::getName).collect(Collectors.joining(", "));
     }
 
-    // ================================================================ what the page shows (called by MainController)
+    /** what the page shows (called by MainController). */
 
     /**
      * Called by MainController once all views are loaded.
+     *
+     * @param navigator the object used to switch pages
      */
     void init(Navigator navigator) {
         this.navigator = navigator;
     }
 
     @Override
+    /**
+     * Returns the root node of the song list page.
+     */
     protected Node rootNode() {
         return root;
     }
 
     @FXML
+    /**
+     * Builds the song table and keeps the page summary up to date.
+     */
     private void initialize() {
         setUpTable();
 
@@ -154,6 +181,9 @@ public class SongListController extends BaseController {
         playlists.getSongsOnOpenPlaylist().addListener(songsChanged);
     }
 
+    /**
+     * Sets up the table's columns, rows, right-click menu and playlist toolbar.
+     */
     private void setUpTable() {
         songTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         songTable.setPlaceholder(new Label("No songs here yet"));
@@ -198,11 +228,17 @@ public class SongListController extends BaseController {
         removeFromPlaylistButton.disableProperty().bind(selected.lessThan(0));
     }
 
+    /**
+     * Shows all songs in the library.
+     */
     void showAllSongs() {
         show("YOUR LIBRARY", "All songs", "music", null, library.getSongs(), library::showAllSongs);
         setShown(addSongButton, true);   // adding songs only lives on the Songs page
     }
 
+    /**
+     * Shows the given playlist's songs.
+     */
     void showPlaylist(Playlist playlist) {
         // reload() inside show() opens it. Prefer the model's copy once it is open,
         // because loadPlaylists() swaps in a fresh one after a rename.
@@ -213,21 +249,33 @@ public class SongListController extends BaseController {
                 });
     }
 
+    /**
+     * Shows the songs by the given artist.
+     */
     void showArtist(Artist artist) {
         show("ARTIST", artist.getName(), "artist", artist,
                 library.getSongs(), () -> library.showSongsByArtist(artist));
     }
 
+    /**
+     * Shows the songs on the given album.
+     */
     void showAlbum(Album album) {
         show("ALBUM", album.getName(), "album", album,
                 library.getSongs(), () -> library.showSongsByAlbum(album));
     }
 
+    /**
+     * Shows the songs that have the given genre.
+     */
     void showGenre(Genre genre) {
         show("GENRE", genre.getName(), "genre", genre,
                 library.getSongs(), () -> library.showSongsByGenre(genre));
     }
 
+    /**
+     * Shows the search results for the given query.
+     */
     void showSearchResults(String query, Action loader) {
         show("SEARCH RESULTS", "“" + query.trim() + "”", "search", null, library.getSongs(), loader);
     }
@@ -247,7 +295,7 @@ public class SongListController extends BaseController {
         return subject;
     }
 
-    // ================================================================ hero buttons
+    /** hero buttons. */
 
     /**
      * True if the page is about this item (same type and id).
@@ -304,8 +352,11 @@ public class SongListController extends BaseController {
         reload();
     }
 
-    // ================================================================ songs
+    /** songs. */
 
+    /**
+     * Updates the page summary and the play button.
+     */
     private void updateSummary() {
         List<Song> songs = songTable.getItems();
         if (songs == null) {
@@ -321,11 +372,17 @@ public class SongListController extends BaseController {
     }
 
     @FXML
+    /**
+     * Plays the whole list from the beginning.
+     */
     private void onPlayAll() {
         playFrom(0);
     }
 
     @FXML
+    /**
+     * Renames the artist, album, genre or playlist on screen.
+     */
     private void onEditSubject() {
         if (subject instanceof Playlist playlist) {
             navigator.editPlaylist(playlist);
@@ -335,6 +392,9 @@ public class SongListController extends BaseController {
     }
 
     @FXML
+    /**
+     * Deletes the artist, album, genre or playlist on screen.
+     */
     private void onDeleteSubject() {
         if (subject instanceof Playlist playlist) {
             navigator.deletePlaylist(playlist);
@@ -344,6 +404,9 @@ public class SongListController extends BaseController {
     }
 
     @FXML
+    /**
+     * Handles the Add song button and opens the Add song dialog.
+     */
     private void onAddSong() {
         addSong();
     }
@@ -361,8 +424,11 @@ public class SongListController extends BaseController {
         }
     }
 
-    // ================================================================ playlist toolbar
+    /** playlist toolbar. */
 
+    /**
+     * Asks for the song's details and saves the changes.
+     */
     private void editSong(Song song) {
         SongDialog dialog = new SongDialog(window(), song,
                 library.getArtists(), library.getAlbums(), library.getGenres(),
@@ -373,6 +439,9 @@ public class SongListController extends BaseController {
         }
     }
 
+    /**
+     * Asks for confirmation and deletes the song.
+     */
     private void deleteSong(Song song) {
         if (!confirmDelete(song.getName(), "It is also removed from every playlist.")) {
             return;
@@ -387,6 +456,9 @@ public class SongListController extends BaseController {
         });
     }
 
+    /**
+     * Plays the list from the given position.
+     */
     private void playFrom(int index) {
         player.playQueue(new ArrayList<>(songTable.getItems()), index);
     }
@@ -438,11 +510,17 @@ public class SongListController extends BaseController {
         menu.getItems().addAll(new SeparatorMenuItem(), edit, delete);
     }
 
+    /**
+     * Adds the song to the given playlist.
+     */
     private void addToPlaylist(Playlist playlist, Song song) {
         run("Could not add the song", () -> playlists.addSong(playlist, song));
     }
 
     @FXML
+    /**
+     * Moves the selected song up one place in the playlist.
+     */
     private void onMoveUp() {
         int index = songTable.getSelectionModel().getSelectedIndex();
         if (index > 0) {
@@ -453,9 +531,12 @@ public class SongListController extends BaseController {
         }
     }
 
-    // ================================================================ helpers
+    /** helpers. */
 
     @FXML
+    /**
+     * Moves the selected song down one place in the playlist.
+     */
     private void onMoveDown() {
         int index = songTable.getSelectionModel().getSelectedIndex();
         if (index >= 0 && index < songTable.getItems().size() - 1) {
@@ -467,10 +548,16 @@ public class SongListController extends BaseController {
     }
 
     @FXML
+    /**
+     * Removes the selected song from the playlist.
+     */
     private void onRemoveFromPlaylist() {
         removeFromPlaylist(songTable.getSelectionModel().getSelectedIndex());
     }
 
+    /**
+     * Removes the entry at the given position from the playlist.
+     */
     private void removeFromPlaylist(int index) {
         if (index >= 0) {
             run("Could not remove the song", () -> playlists.removeSongAt(openPlaylist(), index));
@@ -489,6 +576,9 @@ public class SongListController extends BaseController {
      * A song row: double-click plays it, and the playing song is highlighted.
      */
     private class SongRow extends TableRow<Song> {
+        /**
+         * Connects double-click to play and right-clicking an empty row to a clear selection.
+         */
         SongRow() {
             setOnMouseClicked(e -> {
                 if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2 && !isEmpty()) {
@@ -503,6 +593,9 @@ public class SongListController extends BaseController {
             });
         }
 
+        /**
+         * Marks the row with the "playing" style when it is the current song.
+         */
         @Override
         protected void updateItem(Song song, boolean empty) {
             super.updateItem(song, empty);

@@ -12,9 +12,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Reads and writes artists in the SQL Server database, implementing IArtistDAO.
+ */
 public class ArtistDAO implements IArtistDAO {
 
-    // SQL queries against the artist table (see schema.sql)
+    /** SQL queries against the artist table (see schema.sql). */
     private static final String INSERT_ARTIST = "INSERT INTO artist (name) VALUES (?)";
     private static final String SELECT_ALL_ARTISTS = "SELECT id, name FROM artist ORDER BY name";
     private static final String SELECT_ARTISTS_BY_NAME = "SELECT id, name FROM artist WHERE name LIKE ? ORDER BY name";

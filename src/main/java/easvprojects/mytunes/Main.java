@@ -54,6 +54,12 @@ public class Main extends Application {
         return new Scene(loader.load(), 1280, 800);
     }
 
+    /**
+     * Starts the app: opens the database, builds the main window and shows it.
+     *
+     * @param stage the stage to show the main window in
+     * @throws Exception if the database could not be opened or the views could not be loaded
+     */
     @Override
     public void start(Stage stage) throws Exception {
         player = new PlayerModel();
@@ -66,6 +72,9 @@ public class Main extends Application {
         stage.show();
     }
 
+    /**
+     * Stops the app and releases the player's audio resources.
+     */
     @Override
     public void stop() {
         if (player != null) {

@@ -27,13 +27,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-// Form for adding or editing a song
-// Pass null as the song to add a new one or an existing song to edit it
-// The length is read from the chosen audio file and not typed in
-// The dialog does not call the BLL itself and hands the values to the save action
+/**
+ * Form for adding or editing a song.
+ * Pass null as the song to add a new one or an existing song to edit it.
+ * The length is read from the chosen audio file and not typed in.
+ * The dialog does not call the BLL itself and hands the values to the save action.
+ */
 public class SongDialog extends FormDialog {
 
-    // File types the file chooser offers
+    /** File types the file chooser offers. */
     private static final String[] AUDIO_EXTENSIONS = {"*.mp3", "*.wav", "*.m4a", "*.aif", "*.aiff"};
 
     private final TextField titleField = new TextField();
@@ -41,19 +43,29 @@ public class SongDialog extends FormDialog {
     private final ComboBox<Album> albumBox = new ComboBox<>();
     private final ListView<Genre> genreList = new ListView<>();
 
-    // Remembers ticked genres by genre id because list cells get reused while scrolling
+    /** Remembers ticked genres by genre id because list cells get reused while scrolling. */
     private final Map<Integer, BooleanProperty> genreSelected = new HashMap<>();
 
     private final TextField fileField = new TextField();
     private final Button browseButton = new Button("Browse...");
     private final TextField lengthField = new TextField();
 
-    // Length of the chosen file in seconds
+    /** Length of the chosen file in seconds. */
     private int durationSeconds;
 
-    // Media player used only to read the length of the file
+    /** Media player used only to read the length of the file. */
     private MediaPlayer probe;
 
+    /**
+     * Shows a form to add a song or edit an existing one.
+     *
+     * @param owner      the window that owns this dialog
+     * @param song       the song to edit, or null to add a new one
+     * @param artists    the artists to offer in the drop-down
+     * @param albums     the albums to offer in the drop-down
+     * @param genres     the genres to tick in the list
+     * @param saveAction the action used to save the entered values
+     */
     public SongDialog(Window owner, Song song, List<Artist> artists, List<Album> albums, List<Genre> genres, SaveAction<SongInput> saveAction) {
         // Header and save text depend on add or edit
         super(owner, song == null ? "Add song" : "Edit song", song == null ? "Create" : "Save");
@@ -111,7 +123,9 @@ public class SongDialog extends FormDialog {
         Platform.runLater(titleField::requestFocus);
     }
 
-    // Shows an item as text in the combo boxes and the genre list
+    /**
+     * Shows an item as text in the combo boxes and the genre list.
+     */
     private static <T> StringConverter<T> converter(Function<T, String> toText) {
         return new StringConverter<>() {
             @Override
@@ -127,7 +141,9 @@ public class SongDialog extends FormDialog {
         };
     }
 
-    // Fills the form from the song being edited
+    /**
+     * Fills the form from the song being edited.
+     */
     private void fillFrom(Song song) {
         titleField.setText(song.getName());
 
@@ -156,7 +172,10 @@ public class SongDialog extends FormDialog {
         setDuration((int) song.getLength().getSeconds());
     }
 
-    // Lets the user pick an audio file and reads its length
+    /**
+     * Lets the user pick an audio file and reads its length.
+     * Suggests the file name as the title when the title is still empty.
+     */
     private void chooseFile() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Choose an audio file");
@@ -177,7 +196,10 @@ public class SongDialog extends FormDialog {
         readDuration(file);
     }
 
-    // Loads the file in the background and stores its length when ready
+    /**
+     * Loads the file in the background and stores its length when ready.
+     * Shows an error message when the length could not be read.
+     */
     private void readDuration(File file) {
         disposeProbe();
         setDuration(0);
@@ -199,13 +221,17 @@ public class SongDialog extends FormDialog {
         }
     }
 
-    // Stores the length and shows it as minutes and seconds
+    /**
+     * Stores the length and shows it as minutes and seconds.
+     */
     private void setDuration(int seconds) {
         durationSeconds = seconds;
         lengthField.setText(seconds > 0 ? String.format("%d:%02d", seconds / 60, seconds % 60) : "");
     }
 
-    // Releases the media resources of the probe
+    /**
+     * Releases the media resources of the probe.
+     */
     private void disposeProbe() {
         if (probe != null) {
             probe.dispose();
@@ -213,7 +239,9 @@ public class SongDialog extends FormDialog {
         }
     }
 
-    // Reads the values out of the form
+    /**
+     * Reads the values out of the form.
+     */
     private SongInput collect() {
         List<Genre> chosen = genreList.getItems().stream()
                 .filter(g -> genreSelected.get(g.getId()).get())
@@ -222,7 +250,16 @@ public class SongDialog extends FormDialog {
                 chosen, fileField.getText(), durationSeconds);
     }
 
-    // The values entered in the form passed to the save action as one object
+    /**
+     * The values entered in the form passed to the save action as one object.
+     *
+     * @param title           the song title
+     * @param artist          the chosen artist
+     * @param album           the chosen album
+     * @param genres          the ticked genres
+     * @param filePath        the path to the audio file
+     * @param durationSeconds the length of the file in seconds
+     */
     public record SongInput(String title, Artist artist, Album album, List<Genre> genres,
                             String filePath, int durationSeconds) {
     }

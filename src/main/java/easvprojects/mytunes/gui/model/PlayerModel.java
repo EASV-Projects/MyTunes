@@ -37,10 +37,15 @@ public class PlayerModel {
     private Consumer<String> errorHandler;
 
     private List<Song> queue = List.of();
-    private List<Integer> order = List.of();   // order in which queue indexes are played
-    private int pos = -1;                      // position in 'order'
+    /** Order in which queue indexes are played. */
+    private List<Integer> order = List.of();
+    /** Position in 'order'. */
+    private int pos = -1;
     private MediaPlayer player;
 
+    /**
+     * Creates the player. Turning shuffle on or off keeps the current song and reorders the rest.
+     */
     public PlayerModel() {
         // Turning shuffle on or off keeps the current song and reorders the rest
         shuffle.addListener((obs, was, is) -> {
@@ -50,59 +55,76 @@ public class PlayerModel {
         });
     }
 
-    // ---- Properties for the player bar to bind to ----
-
-
+    /** Properties for the player bar to bind to. */
+    /**
+     * Returns the current song property.
+     */
     public ReadOnlyObjectProperty<Song> currentSongProperty() {
         return currentSong;
     }
 
-
+    /**
+     * Returns the song that is playing or was last loaded.
+     */
     public Song getCurrentSong() {
         return currentSong.get();
     }
 
-
+    /**
+     * Returns the playing state property.
+     */
     public ReadOnlyBooleanProperty playingProperty() {
         return playing;
     }
 
-
+    /**
+     * Returns the current playback position property.
+     */
     public ReadOnlyObjectProperty<Duration> currentTimeProperty() {
         return currentTime;
     }
 
-
+    /**
+     * Returns the length of the current song property.
+     */
     public ReadOnlyObjectProperty<Duration> totalTimeProperty() {
         return totalTime;
     }
 
-
+    /**
+     * Returns the volume property, from 0.0 to 1.0.
+     */
     public DoubleProperty volumeProperty() {
         return volume;
     }
 
-
+    /**
+     * Returns the repeat mode property.
+     */
     public BooleanProperty repeatProperty() {
         return repeat;
     }
 
-
+    /**
+     * Returns the shuffle mode property.
+     */
     public BooleanProperty shuffleProperty() {
         return shuffle;
     }
 
     /**
      * Called with a message when a song can't be played (missing file, unsupported format...).
+     *
+     * @param handler the callback that receives the error message
      */
-
     public void setOnError(Consumer<String> handler) {
         this.errorHandler = handler;
     }
 
-    // ---- Controls ----
-
-
+    /** Controls. */
+    /**
+     * Starts playing the given list from the given index and keeps it as the queue.
+     */
     public void playQueue(List<Song> songs, int startIndex) {
         if (songs == null || startIndex < 0 || startIndex >= songs.size()) {
             return;
@@ -128,6 +150,9 @@ public class PlayerModel {
     }
 
 
+    /**
+     * Plays the next song. Starts the queue again when repeat is on.
+     */
     public void next() {
         if (order.isEmpty()) {
             return;
@@ -143,6 +168,10 @@ public class PlayerModel {
     }
 
 
+    /**
+     * Plays the previous song, or restarts the current song
+     * if it has played longer than the restart threshold.
+     */
     public void previous() {
         if (player == null) {
             return;
@@ -169,6 +198,9 @@ public class PlayerModel {
     }
 
 
+    /**
+     * Stops playback and clears the queue.
+     */
     public void stop() {
         release();
         queue = List.of();
@@ -185,17 +217,24 @@ public class PlayerModel {
         stop();
     }
 
-    // ---- Internals ----
-
+    /** Internals. */
+    /**
+     * True when the queue has a song after the current one.
+     */
     private boolean hasNext() {
         return pos >= 0 && pos < order.size() - 1;
     }
 
+    /**
+     * True when the queue has a song before the current one.
+     */
     private boolean hasPrevious() {
         return pos > 0;
     }
 
-
+    /**
+     * Builds the play order starting at the given index, shuffled when shuffle is on.
+     */
     private void buildOrder(int firstIndex) {
         List<Integer> indexes = new ArrayList<>();
         for (int i = 0; i < queue.size(); i++) {
@@ -212,6 +251,10 @@ public class PlayerModel {
         order = indexes;
     }
 
+    /**
+     * Loads the song into a new media player and starts it.
+     * Reports an error when the file can't be played.
+     */
     private void load(Song song) {
         release();
         currentSong.set(song);
@@ -275,6 +318,9 @@ public class PlayerModel {
         }
     }
 
+    /**
+     * Stops playback and tells the error handler why.
+     */
     private void fail(String reason) {
         release();
         if (errorHandler != null) {
@@ -282,6 +328,9 @@ public class PlayerModel {
         }
     }
 
+    /**
+     * Disposes the current media player and resets the playback state.
+     */
     private void release() {
         MediaPlayer old = player;
         player = null;   // set first, so late callbacks from the old player are ignored

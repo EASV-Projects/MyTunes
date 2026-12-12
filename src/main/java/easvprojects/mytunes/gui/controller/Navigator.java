@@ -14,20 +14,41 @@ import easvprojects.mytunes.be.Playlist;
  */
 interface Navigator {
 
-    // ------------------------------------------------------------ switching pages
+    /** switching pages. */
 
+    /**
+     * Shows the library's songs.
+     */
     void showAllSongs();
 
+    /**
+     * Shows the given playlist's songs.
+     */
     void showPlaylist(Playlist playlist);
 
+    /**
+     * Shows the songs by the given artist.
+     */
     void showArtist(Artist artist);
 
+    /**
+     * Shows the songs on the given album.
+     */
     void showAlbum(Album album);
 
+    /**
+     * Shows the songs that have the given genre.
+     */
     void showGenre(Genre genre);
 
+    /**
+     * Shows the given catalog section (artists, albums or genres).
+     */
     void showBrowse(BrowseKind kind);
 
+    /**
+     * Shows the search results for the given query.
+     */
     void showSearchResults(String query);
 
     /**
@@ -35,15 +56,23 @@ interface Navigator {
      */
     boolean isShowing(Object item);
 
-    // ------------------------------------------------------------ actions owned by another part
+    /** actions owned by another part. */
 
     /**
-     * Asks for a new playlist and opens it. Returns it, or null if cancelled.
+     * Asks for a new playlist's name and description, saves it and opens it.
+     *
+     * @return the new playlist, or {@code null} if the dialog was cancelled
      */
     Playlist createPlaylist();
 
+    /**
+     * Asks for a new name and description and renames the playlist.
+     */
     void editPlaylist(Playlist playlist);
 
+    /**
+     * Asks for confirmation and deletes the playlist.
+     */
     void deletePlaylist(Playlist playlist);
 
     /**
@@ -61,7 +90,7 @@ interface Navigator {
      */
     void playSongList();
 
-    // ------------------------------------------------------------ something changed
+    /** something changed. */
 
     /**
      * A song was added, edited or deleted.

@@ -9,6 +9,9 @@ public final class TimeFormatter {
 
     private static final String UNKNOWN = "--:--";
 
+    /**
+     * Utility class: no instances.
+     */
     private TimeFormatter() {
     }
 

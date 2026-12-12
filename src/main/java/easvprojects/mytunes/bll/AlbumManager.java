@@ -17,7 +17,7 @@ public class AlbumManager {
     private final IAlbumDAO albumDAO;
 
     /**
-     * Constructor using database connector
+     * Creates a manager and an AlbumDAO with the given database connector.
      *
      * @param db the database connector
      */
@@ -27,7 +27,7 @@ public class AlbumManager {
     }
 
     /**
-     * Constructor using DAO
+     * Creates a manager with the given DAO.
      *
      * @param albumDAO the DAO used for album data
      */
@@ -36,6 +36,8 @@ public class AlbumManager {
     }
 
     /**
+     * Saves a new, empty album with the given name and genres.
+     *
      * @param name the album name
      * @param genres the album genre list
      * @throws IllegalArgumentException if the name is null or blank, or the genre list is null
@@ -49,7 +51,7 @@ public class AlbumManager {
     }
 
     /**
-     * return all albums
+     * Returns every album.
      *
      * @return all albums, or an empty list if there are none
      * @throws Exception if the albums could not be read
@@ -59,7 +61,7 @@ public class AlbumManager {
     }
 
     /**
-     * updating album's name
+     * Saves changes to an existing album's name and genres, matched by its id.
      *
      * @param album the album with the values to save
      * @throws IllegalArgumentException if the album is null or its name is null or blank
@@ -72,7 +74,7 @@ public class AlbumManager {
     }
 
     /**
-     * get album by name
+     * Returns the albums whose name contains the given text.
      *
      * @param name the text to find in album names
      * @return matching albums, or an empty list if none match
@@ -85,7 +87,7 @@ public class AlbumManager {
     }
 
     /**
-     * get album by id
+     * Returns the album with the given id.
      *
      * @param id the album id
      * @return the album, or null if it is not found
@@ -96,7 +98,7 @@ public class AlbumManager {
     }
 
     /**
-     * get album by genre
+     * Returns the albums that have the given genre.
      *
      * @param genre the genre to look for
      * @return matching albums, or an empty list if none match
@@ -109,7 +111,8 @@ public class AlbumManager {
     }
 
     /**
-     * deleting album by id
+     * Deletes an album using its id.
+     * Songs from the album are kept, but no longer have an album.
      *
      * @param album the album to delete
      * @throws NullPointerException if the album is null

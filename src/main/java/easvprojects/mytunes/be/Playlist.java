@@ -27,18 +27,30 @@ public class Playlist {
         this.songs = songs;
     }
 
+    /**
+     * Returns the playlist's ID.
+     */
     public int getId() {
         return this.id;
     }
 
+    /**
+     * Returns the playlist's name.
+     */
     public String getName() {
         return this.name;
     }
 
+    /**
+     * Returns the playlist's description.
+     */
     public String getDescription() {
         return this.description;
     }
 
+    /**
+     * Returns the songs in the playlist, in playlist order.
+     */
     public List<Song> getSongs() {
         return this.songs;
     }

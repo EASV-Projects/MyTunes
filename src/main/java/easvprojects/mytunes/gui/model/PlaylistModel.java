@@ -51,18 +51,30 @@ public class PlaylistModel {
         return s == null ? "" : s.trim();
     }
 
+    /**
+     * Returns the playlists for the sidebar.
+     */
     public ObservableList<Playlist> getPlaylists() {
         return playlists;
     }
 
+    /**
+     * Returns the open playlist property.
+     */
     public ObjectProperty<Playlist> openPlaylistProperty() {
         return openPlaylist;
     }
 
+    /**
+     * Returns the open playlist, or null when none is open.
+     */
     public Playlist getOpenPlaylist() {
         return openPlaylist.get();
     }
 
+    /**
+     * Returns the songs of the open playlist, in playlist order.
+     */
     public ObservableList<Song> getSongsOnOpenPlaylist() {
         return songsOnOpenPlaylist;
     }

@@ -14,6 +14,11 @@ import java.util.List;
 public class ArtistManager {
     private final IArtistDAO artistDAO;
 
+    /**
+     * Creates a manager and an ArtistDAO with the given database connector.
+     *
+     * @param db the database connector
+     */
     public ArtistManager(IDBConnector db) {
         this(new ArtistDAO(db));
     }
@@ -25,7 +30,7 @@ public class ArtistManager {
         this.artistDAO = artistDAO;
     }
 
-    // CREATE
+    /** Create. */
 
     /**
      * Creates and saves a new artist.
@@ -38,8 +43,14 @@ public class ArtistManager {
         artistDAO.insertArtist(new Artist(0, Validation.requireText(name, "Artist name")));
     }
 
-    // READ
+    /** Read. */
 
+    /**
+     * Returns every artist.
+     *
+     * @return all artists, or an empty list if there are none
+     * @throws Exception if the artists could not be read
+     */
     public List<Artist> getAllArtists() throws Exception {
         return artistDAO.getArtists();
     }
@@ -47,6 +58,10 @@ public class ArtistManager {
     /**
      * Returns the artists whose name contains {@code query}.
      * A blank query returns every artist.
+     *
+     * @param query the text to look for in artist names
+     * @return the matching artists, or every artist when the query is blank
+     * @throws Exception if the artists could not be read
      */
     public List<Artist> searchArtists(String query) throws Exception {
         if (Validation.isBlank(query)) {
@@ -57,17 +72,23 @@ public class ArtistManager {
 
     /**
      * Returns the artist with the given id, or {@code null} if there is none.
+     *
+     * @param id the artist id
+     * @return the artist, or {@code null} if there is none
+     * @throws Exception if the artist could not be read
      */
     public Artist getArtistById(int id) throws Exception {
         return artistDAO.getArtistById(id);
     }
 
-    // UPDATE
+    /** Update. */
 
     /**
      * Saves changes to an existing artist.
      *
+     * @param artist the artist with its new values
      * @throws IllegalArgumentException if the artist is null or its name is blank
+     * @throws Exception if the artist could not be updated
      */
     public void updateArtist(Artist artist) throws Exception {
         Validation.requireNonNull(artist, "Artist");
@@ -75,10 +96,14 @@ public class ArtistManager {
         artistDAO.updateArtist(artist);
     }
 
-    // DELETE
+    /** Delete. */
 
     /**
      * Deletes an artist. Their songs are kept but no longer have an artist.
+     *
+     * @param artist the artist to delete
+     * @throws IllegalArgumentException if the artist is null
+     * @throws Exception if the artist could not be deleted
      */
     public void deleteArtist(Artist artist) throws Exception {
         Validation.requireNonNull(artist, "Artist");

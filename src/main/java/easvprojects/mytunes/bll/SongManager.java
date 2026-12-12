@@ -10,26 +10,50 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 
+/**
+ * Checks song data and uses the DAO to read and save songs.
+ */
 public class SongManager {
 
     private final ISongDAO songDAO;
 
-    // Constructor using database connector
+    /**
+     * Creates a manager and a SongDAO with the given database connector.
+     *
+     * @param db the database connector
+     */
     public SongManager(IDBConnector db) {
         this.songDAO = new SongDAO(db);
     }
 
-    // Constructor using DAO
+    /**
+     * Creates a manager with the given DAO.
+     *
+     * @param songDAO the DAO used for song data
+     */
     public SongManager(ISongDAO songDAO) {
         this.songDAO = songDAO;
     }
 
-    // Get all songs
+    /**
+     * Returns every song.
+     *
+     * @return all songs, or an empty list if there are none
+     * @throws Exception if the songs could not be read
+     */
     public List<Song> getSongs() throws Exception {
         return songDAO.getSongs();
     }
 
-    // Song search
+    /**
+     * Searches for songs based on a query and selected filters.
+     *
+     * @param query  the text to search for
+     * @param filter the parts of the song to search in
+     * @return the matching songs, or an empty list if none match
+     * @throws IllegalArgumentException if the query is null
+     * @throws Exception if the songs could not be read
+     */
     public List<Song> searchSongs(String query, SongFilter filter) throws Exception {
 
         Validation.requireNonNull(query, "Query");
@@ -37,22 +61,51 @@ public class SongManager {
         return songDAO.searchSongs(query, filter);
     }
 
-    // Get songs by artist
+    /**
+     * Returns all songs by the given artist.
+     *
+     * @param artist the artist to look up
+     * @return the artist's songs, or an empty list if there are none
+     * @throws Exception if the songs could not be read
+     */
     public List<Song> getSongsByArtist(Artist artist) throws Exception {
         return songDAO.getSongsByArtist(artist);
     }
 
-    // Get songs by album
+    /**
+     * Returns all songs on the given album.
+     *
+     * @param album the album to look up
+     * @return the album's songs, or an empty list if there are none
+     * @throws Exception if the songs could not be read
+     */
     public List<Song> getSongsByAlbum(Album album) throws Exception {
         return songDAO.getSongsByAlbum(album);
     }
 
-    // Get songs by genre
+    /**
+     * Returns all songs that have the given genre.
+     *
+     * @param genre the genre to look up
+     * @return the genre's songs, or an empty list if there are none
+     * @throws Exception if the songs could not be read
+     */
     public List<Song> getSongsByGenre(Genre genre) throws Exception {
         return songDAO.getSongsByGenre(genre);
     }
 
-    // Insert a new song
+    /**
+     * Saves a new song with all its information.
+     *
+     * @param title    the song title
+     * @param artist   the artist who performs the song
+     * @param album    the album the song belongs to
+     * @param genres   the genres associated with the song
+     * @param length   the length of the song
+     * @param filePath the path to the audio file
+     * @throws IllegalArgumentException if any of the values are missing
+     * @throws Exception if the song could not be saved
+     */
     public void createSong(String title, Artist artist, Album album, List<Genre> genres, Duration length, Path filePath) throws Exception {
 
         Validation.requireText(title, "Title");
@@ -67,7 +120,13 @@ public class SongManager {
 
     }
 
-    // Update an existing song
+    /**
+     * Saves changes to an existing song, matched by its id.
+     *
+     * @param song the song with the new values
+     * @throws IllegalArgumentException if the song is null or its title is null or blank
+     * @throws Exception if the song could not be updated
+     */
     public void updateSong(Song song) throws Exception {
         Validation.requireNonNull(song, "Song");
         Validation.requireText(song.getName(), "Song title");
@@ -75,7 +134,13 @@ public class SongManager {
         songDAO.updateSong(song);
     }
 
-    // Delete a song by song
+    /**
+     * Deletes a song.
+     *
+     * @param song the song to delete
+     * @throws IllegalArgumentException if the song is null
+     * @throws Exception if the song could not be deleted
+     */
     public void deleteSong(Song song) throws Exception {
 
         Validation.requireNonNull(song, "Song");
@@ -83,7 +148,13 @@ public class SongManager {
         songDAO.deleteSong(song);
     }
 
-    //Get song
+    /**
+     * Returns the song with the given id.
+     *
+     * @param id the song id
+     * @return the song, or {@code null} if no song has that id
+     * @throws Exception if the song could not be read
+     */
     public Song getSongById(int id) throws Exception {
         Validation.requireNonNull(id, "ID");
         return songDAO.getSongById(id);

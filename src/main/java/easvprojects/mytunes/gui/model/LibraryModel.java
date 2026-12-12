@@ -46,21 +46,30 @@ public class LibraryModel {
         this.songManager = songManager;
     }
 
+    /**
+     * Returns the songs shown on the song page.
+     */
     public ObservableList<Song> getSongs() {
         return Songs;
     }
 
-
+    /**
+     * Returns the artists in the library.
+     */
     public ObservableList<Artist> getArtists() {
         return Artists;
     }
 
-
+    /**
+     * Returns the albums in the library.
+     */
     public ObservableList<Album> getAlbums() {
         return Albums;
     }
 
-
+    /**
+     * Returns the genres in the library.
+     */
     public ObservableList<Genre> getGenres() {
         return Genres;
     }

@@ -44,16 +44,29 @@ public class BrowseController extends BaseController {
     @FXML
     private Label browseEmptyLabel;
 
+    /**
+     * Creates the controller with the model it needs.
+     *
+     * @param libraryModel the model for library data
+     */
     public BrowseController(LibraryModel libraryModel) {
         this.libraryModel = libraryModel;
     }
 
+    /**
+     * Gives the navigator so the controller can ask the main window to change pages.
+     *
+     * @param navigator the main window's navigator
+     */
     public void init(Navigator navigator) {
         this.navigator = navigator;
     }
 
     @Override
-    public Node rootNode() {  // Return the main element of this view.
+    /**
+     * Returns the main element of this view.
+     */
+    public Node rootNode() {
         return root;
     }
 
@@ -83,6 +96,10 @@ public class BrowseController extends BaseController {
         return true;
     }
 
+    /**
+     * Reloads the catalog page and rebuilds its tiles.
+     * Does nothing while a page that is not a catalog list is shown.
+     */
     public void refresh() {
         if (browseKind == null) {
             return;
@@ -97,6 +114,10 @@ public class BrowseController extends BaseController {
         });
     }
 
+    /**
+     * Asks for a new name and renames the given catalog item.
+     * Refreshes the other catalog views when the name was saved.
+     */
     public void editItem(Object item) {
         BrowseKind kind = itemKind(item);
         boolean saved = new NameDialog(
@@ -114,6 +135,10 @@ public class BrowseController extends BaseController {
         }
     }
 
+    /**
+     * Asks for confirmation and deletes the given artist, album or genre.
+     * Songs are kept, without the deleted item.
+     */
     public void deleteItem(Object item) {
         // Explains what deletion changes.
         String consequence = switch (item) {
@@ -143,6 +168,10 @@ public class BrowseController extends BaseController {
     }
 
 
+    /**
+     * Asks for a name and creates a new artist, album or genre,
+     * depending on which section is shown.
+     */
     @FXML
     private void onBrowseAdd(ActionEvent actionEvent) {
         boolean saved = new NameDialog(window(), "New " + browseKind.singular, "Save", "Enter " + browseKind.singular + " name", "", this::createItem).showAndSave();
@@ -190,6 +219,9 @@ public class BrowseController extends BaseController {
         }
     }
 
+    /**
+     * Opens the page for the given artist, album or genre.
+     */
     private void openItem(Object item) {
         switch (item) {
             case Artist artist -> navigator.showArtist(artist);
@@ -199,6 +231,12 @@ public class BrowseController extends BaseController {
         }
     }
 
+    /**
+     * Creates the item for the currently shown section with the given name.
+     *
+     * @param name the name of the new artist, album or genre
+     * @throws Exception if the item could not be saved
+     */
     private void createItem(String name) throws Exception {
         switch (browseKind) {
             case ARTISTS -> libraryModel.createArtist(name);
@@ -208,6 +246,13 @@ public class BrowseController extends BaseController {
     }
 
 
+    /**
+     * Renames the given artist, album or genre to the given name.
+     *
+     * @param item the catalog item to rename
+     * @param name the new name
+     * @throws Exception if the item could not be renamed
+     */
     private void renameItem(Object item, String name) throws Exception {
         switch (item) {
             case Artist artist -> libraryModel.renameArtist(artist, name);
@@ -217,6 +262,9 @@ public class BrowseController extends BaseController {
         }
     }
 
+    /**
+     * Returns which browse section the given item belongs to.
+     */
     private BrowseKind itemKind(Object item) {
         return switch (item) {
             case Artist a -> BrowseKind.ARTISTS;
@@ -226,6 +274,9 @@ public class BrowseController extends BaseController {
         };
     }
 
+    /**
+     * Returns the name shown on the tile for the given item.
+     */
     private String itemName(Object item) {
         return switch (item) {
             case Artist artist -> artist.getName();
@@ -235,6 +286,11 @@ public class BrowseController extends BaseController {
         };
     }
 
+    /**
+     * Returns the number of songs on the given item, for the tile caption.
+     *
+     * @throws Exception if the song count could not be read
+     */
     private int countSongs(Object item) throws Exception {
         return switch (item) {
             case Artist artist -> libraryModel.countSongsByArtist(artist);

@@ -11,10 +11,12 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Reads and writes songs in the SQL Server database, implementing ISongDAO.
+ */
 public class SongDAO implements ISongDAO {
 
-    // SQL queries against the song and song_genre tables (see schema.sql)
-    // Every song query starts from SELECT_SONG, which joins in the artist and album names.
+    /** SQL queries against the song and song_genre tables (see schema.sql). Every song query starts from SELECT_SONG, which joins in the artist and album names. */
     private static final String SELECT_SONG =
             "SELECT s.id, s.title, s.artist_id, ar.name AS artist_name, s.album_id, al.name AS album_name, " +
                     "s.length_seconds, s.file_path " +
@@ -60,6 +62,13 @@ public class SongDAO implements ISongDAO {
         this.dbConnector = dbConnector;
     }
 
+    /**
+     * Saves a new song with its genre links, or not at all.
+     * The storage assigns the id, so the id on {@code song} is ignored.
+     *
+     * @param song the song to save
+     * @throws Exception if the song could not be saved
+     */
     @Override
     public void insertSong(Song song) throws Exception {
         try (Connection c = dbConnector.getConnection()) {
@@ -86,6 +95,12 @@ public class SongDAO implements ISongDAO {
         }
     }
 
+    /**
+     * Returns every song, with its artist, album and genres.
+     *
+     * @return all songs, or an empty list if there are none
+     * @throws Exception if the songs could not be read
+     */
     @Override
     public List<Song> getSongs() throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -96,6 +111,15 @@ public class SongDAO implements ISongDAO {
         }
     }
 
+    /**
+     * Returns the songs whose title, artist, album or genre name contains {@code query},
+     * depending on the filter.
+     *
+     * @param query  the text to search for
+     * @param filter the part of the song to search in
+     * @return the matching songs, or an empty list if none match
+     * @throws Exception if the songs could not be read
+     */
     @Override
     public List<Song> searchSongs(String query, SongFilter filter) throws Exception {
         String sql = switch (filter) {
@@ -113,21 +137,49 @@ public class SongDAO implements ISongDAO {
         }
     }
 
+    /**
+     * Returns all songs by the given artist.
+     *
+     * @param artist the artist to look up
+     * @return the artist's songs, or an empty list if there are none
+     * @throws Exception if the songs could not be read
+     */
     @Override
     public List<Song> getSongsByArtist(Artist artist) throws Exception {
         return getSongsWhereIdIs(SELECT_SONGS_BY_ARTIST, artist.getId());
     }
 
+    /**
+     * Returns all songs on the given album.
+     *
+     * @param album the album to look up
+     * @return the album's songs, or an empty list if there are none
+     * @throws Exception if the songs could not be read
+     */
     @Override
     public List<Song> getSongsByAlbum(Album album) throws Exception {
         return getSongsWhereIdIs(SELECT_SONGS_BY_ALBUM, album.getId());
     }
 
+    /**
+     * Returns all songs that have the given genre.
+     *
+     * @param genre the genre to look up
+     * @return the genre's songs, or an empty list if there are none
+     * @throws Exception if the songs could not be read
+     */
     @Override
     public List<Song> getSongsByGenre(Genre genre) throws Exception {
         return getSongsWhereIdIs(SELECT_SONGS_BY_GENRE, genre.getId());
     }
 
+    /**
+     * Returns the song with the given id.
+     *
+     * @param id the id of the song
+     * @return the song, or {@code null} if no song has that id
+     * @throws Exception if the song could not be read
+     */
     @Override
     public Song getSongById(int id) throws Exception {
         List<Song> songs = getSongsWhereIdIs(SELECT_SONG_BY_ID, id);
@@ -145,6 +197,12 @@ public class SongDAO implements ISongDAO {
         return getSongsWhereIdIs(SELECT_SONGS_ON_PLAYLIST, playlistId);
     }
 
+    /**
+     * Saves changes to an existing song and its genres, matched by its id.
+     *
+     * @param song the song with the new values
+     * @throws Exception if the song could not be updated
+     */
     @Override
     public void updateSong(Song song) throws Exception {
         try (Connection c = dbConnector.getConnection()) {
@@ -172,6 +230,13 @@ public class SongDAO implements ISongDAO {
         }
     }
 
+    /**
+     * Deletes the given song.
+     * Its genre and playlist links are removed by the database (ON DELETE CASCADE).
+     *
+     * @param song the song to delete
+     * @throws Exception if the song could not be deleted
+     */
     @Override
     public void deleteSong(Song song) throws Exception {
         // song_genre and playlist_song rows are removed by ON DELETE CASCADE
@@ -278,11 +343,17 @@ public class SongDAO implements ISongDAO {
         else ps.setNull(firstIndex + 1, Types.INTEGER);
     }
 
+    /**
+     * Sets the length parameter in seconds, or NULL when the song has no length.
+     */
     private void setLength(PreparedStatement ps, int index, Song song) throws SQLException {
         if (song.getLength() != null) ps.setLong(index, song.getLength().getSeconds());
         else ps.setNull(index, Types.INTEGER);
     }
 
+    /**
+     * Sets the file path parameter, or NULL when the song has no file path.
+     */
     private void setFilePath(PreparedStatement ps, int index, Song song) throws SQLException {
         if (song.getFilePath() != null) ps.setString(index, song.getFilePath().toString());
         else ps.setNull(index, Types.VARCHAR);

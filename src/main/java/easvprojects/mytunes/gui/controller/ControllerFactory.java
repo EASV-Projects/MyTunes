@@ -19,7 +19,7 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
     private final SearchModel search;
 
     /**
-     * stores models
+     * Saves the models the controllers get from this factory.
      *
      * @param library the model for library data
      * @param player the model for music playback

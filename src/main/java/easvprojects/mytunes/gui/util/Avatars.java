@@ -75,6 +75,9 @@ public final class Avatars {
         return initials.isEmpty() ? "♪" : initials.toString();
     }
 
+    /**
+     * Creates the initials label, sized for the avatar.
+     */
     private static Label createInitialsLabel(String name, double size) {
         Label label = new Label(initials(name));
         label.getStyleClass().add("avatar-text");
@@ -82,12 +85,18 @@ public final class Avatars {
         return label;
     }
 
+    /**
+     * Paints the avatar's background with a gradient that depends on the name.
+     */
     private static void paint(StackPane avatar, String name, double size) {
         String[] colours = GRADIENTS[Math.floorMod(safe(name).hashCode(), GRADIENTS.length)];
         avatar.setStyle("-fx-background-color: linear-gradient(to bottom right, " + colours[0] + ", " + colours[1] + ");"
                 + "-fx-background-radius: " + size / 2 + "px;");
     }
 
+    /**
+     * Turns a null name into an empty string.
+     */
     private static String safe(String name) {
         return name == null ? "" : name;
     }

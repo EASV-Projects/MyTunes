@@ -11,9 +11,12 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Reads and writes albums in the SQL Server database, implementing IAlbumDAO.
+ */
 public class AlbumDAO implements IAlbumDAO {
 
-    // SQL queries against the album and album_genre tables (see schema.sql)
+    /** SQL queries against the album and album_genre tables (see schema.sql). */
     private static final String INSERT_ALBUM = "INSERT INTO album (name) VALUES (?)";
     private static final String INSERT_ALBUM_GENRE = "INSERT INTO album_genre (album_id, genre_id) VALUES (?, ?)";
 
@@ -31,8 +34,7 @@ public class AlbumDAO implements IAlbumDAO {
     private static final String UPDATE_ALBUM = "UPDATE album SET name = ? WHERE id = ?";
     private static final String DELETE_ALBUM_GENRES = "DELETE FROM album_genre WHERE album_id = ?";
 
-    // album_genre rows are removed by ON DELETE CASCADE,
-    // songs keep existing with album_id set to NULL (ON DELETE SET NULL)
+    /** album_genre rows are removed by ON DELETE CASCADE, songs keep existing with album_id set to NULL (ON DELETE SET NULL). */
     private static final String DELETE_ALBUM = "DELETE FROM album WHERE id = ?";
 
     private final IDBConnector dbConnector;
@@ -48,6 +50,12 @@ public class AlbumDAO implements IAlbumDAO {
         this.songDAO = new SongDAO(dbConnector);
     }
 
+    /**
+     * Saves a new album with its genre links, or not at all.
+     *
+     * @param album the album to save
+     * @throws Exception if the album could not be saved
+     */
     @Override
     public void insertAlbum(Album album) throws Exception {
         // The album row and its genre links are saved together, or not at all
@@ -73,6 +81,12 @@ public class AlbumDAO implements IAlbumDAO {
         }
     }
 
+    /**
+     * Returns every album, with its genres and songs.
+     *
+     * @return all albums, or an empty list if there are none
+     * @throws Exception if the albums could not be read
+     */
     @Override
     public List<Album> getAlbums() throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -83,6 +97,13 @@ public class AlbumDAO implements IAlbumDAO {
         }
     }
 
+    /**
+     * Returns the albums whose name contains {@code name}.
+     *
+     * @param name the text to look for in album names
+     * @return the matching albums, or an empty list if none match
+     * @throws Exception if the albums could not be read
+     */
     @Override
     public List<Album> getAlbumsByName(String name) throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -94,6 +115,13 @@ public class AlbumDAO implements IAlbumDAO {
         }
     }
 
+    /**
+     * Returns the albums that have the given genre.
+     *
+     * @param genre the genre to look for
+     * @return the matching albums, or an empty list if none match
+     * @throws Exception if the albums could not be read
+     */
     @Override
     public List<Album> getAlbumsByGenre(Genre genre) throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -105,6 +133,13 @@ public class AlbumDAO implements IAlbumDAO {
         }
     }
 
+    /**
+     * Returns the album with the given id.
+     *
+     * @param id the id of the album
+     * @return the album, or {@code null} if no album has that id
+     * @throws Exception if the album could not be read
+     */
     @Override
     public Album getAlbumById(int id) throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -117,6 +152,12 @@ public class AlbumDAO implements IAlbumDAO {
         }
     }
 
+    /**
+     * Saves changes to an existing album's name and genres, matched by its id.
+     *
+     * @param album the album with the new values
+     * @throws Exception if the album could not be updated
+     */
     @Override
     public void updateAlbum(Album album) throws Exception {
         try (Connection c = dbConnector.getConnection()) {
@@ -143,6 +184,13 @@ public class AlbumDAO implements IAlbumDAO {
         }
     }
 
+    /**
+     * Deletes the album with the given id.
+     * Songs from the album are kept, but no longer have an album.
+     *
+     * @param id the id of the album to delete
+     * @throws Exception if the album could not be deleted
+     */
     @Override
     public void deleteAlbum(int id) throws Exception {
         try (Connection c = dbConnector.getConnection();

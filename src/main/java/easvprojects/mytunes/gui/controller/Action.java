@@ -5,5 +5,10 @@ package easvprojects.mytunes.gui.controller;
  */
 @FunctionalInterface
 interface Action {
+    /**
+     * Runs the action.
+     *
+     * @throws Exception if the action fails
+     */
     void run() throws Exception;
 }

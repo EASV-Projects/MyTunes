@@ -10,6 +10,9 @@ import easvprojects.mytunes.dal.db.PlaylistDAO;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Checks playlist data and uses the DAO to read and save playlists.
+ */
 public class PlaylistManager {
 
     private final IPlaylistDAO playlistDAO;

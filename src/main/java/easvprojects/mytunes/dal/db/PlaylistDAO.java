@@ -20,9 +20,9 @@ import java.util.List;
  */
 public class PlaylistDAO implements IPlaylistDAO {
 
-    // SQL queries against the playlist and playlist_song tables (see schema.sql)
+    /** SQL queries against the playlist and playlist_song tables (see schema.sql). */
     private static final String INSERT_PLAYLIST = "INSERT INTO playlist (name, description) VALUES (?, ?)";
-    // Adds the song after the last song or at position 0 if the playlist is empty.
+    /** Adds the song after the last song or at position 0 if the playlist is empty. */
     private static final String INSERT_SONG_AT_END =
             "INSERT INTO playlist_song (playlist_id, song_id, position) " +
                     "SELECT ?, ?, COALESCE(MAX(position) + 1, 0) FROM playlist_song WHERE playlist_id = ?";
@@ -37,23 +37,23 @@ public class PlaylistDAO implements IPlaylistDAO {
             "SELECT id, name, description FROM playlist WHERE id IN (" +
                     "SELECT playlist_id FROM playlist_song WHERE song_id = ?" +
                     ") ORDER BY name";
-    // Finds the entry id at a given position in a playlist, not the song id.
+    /** Finds the entry id at a given position in a playlist, not the song id. */
     private static final String SELECT_ENTRY_AT_POSITION =
             "SELECT id FROM playlist_song WHERE playlist_id = ? AND position = ?";
     private static final String UPDATE_PLAYLIST = "UPDATE playlist SET name = ?, description = ? WHERE id = ?";
     private static final String UPDATE_ENTRY_POSITION = "UPDATE playlist_song SET position = ? WHERE id = ?";
-    // Moves entries in a range one place towards the start (fills a gap).
+    /** Moves entries in a range one place towards the start (fills a gap). */
     private static final String SHIFT_ENTRIES_UP =
             "UPDATE playlist_song SET position = position - 1 WHERE playlist_id = ? AND position > ? AND position <= ?";
-    // Moves entries in a range one place towards the end (makes a gap).
+    /** Moves entries in a range one place towards the end (makes a gap). */
     private static final String SHIFT_ENTRIES_DOWN =
             "UPDATE playlist_song SET position = position + 1 WHERE playlist_id = ? AND position >= ? AND position < ?";
     private static final String DELETE_ENTRY = "DELETE FROM playlist_song WHERE id = ?";
     private static final String DELETE_PLAYLIST = "DELETE FROM playlist WHERE id = ?";
 
-    // Opens connections to the database.
+    /** Opens connections to the database. */
     private final IDBConnector dbConnector;
-    // Reads the songs in a playlist.
+    /** Reads the songs in a playlist. */
     private final SongDAO songDAO;
 
     /**
@@ -66,6 +66,13 @@ public class PlaylistDAO implements IPlaylistDAO {
         this.songDAO = new SongDAO(dbConnector);
     }
 
+    /**
+     * Saves a new, empty playlist in the database.
+     * The storage assigns the id, so the given playlist's id is not used.
+     *
+     * @param playlist the playlist to save
+     * @throws Exception if the playlist could not be saved
+     */
     @Override
     public void insertPlaylist(Playlist playlist) throws Exception {
         // Opens a connection and prepares the SQL query.
@@ -80,6 +87,14 @@ public class PlaylistDAO implements IPlaylistDAO {
         }
     }
 
+    /**
+     * Adds a song to the end of a playlist.
+     * The same song can be added more than once.
+     *
+     * @param playlist the playlist to add to
+     * @param song the song to add
+     * @throws Exception if the song could not be added
+     */
     @Override
     public void addSongToPlaylist(Playlist playlist, Song song) throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -95,33 +110,73 @@ public class PlaylistDAO implements IPlaylistDAO {
         }
     }
 
+    /**
+     * Returns all playlists with their songs.
+     *
+     * @return all playlists, or an empty list if there are none
+     * @throws Exception if the playlists or their songs could not be read
+     */
     @Override
     public List<Playlist> getPlaylists() throws Exception {
         // We pass null to the parameters.
         return readPlaylists(SELECT_ALL_PLAYLISTS, null);
     }
 
+    /**
+     * Returns the playlists whose name contains {@code name}, with their songs.
+     *
+     * @param name the text to look for in playlist names
+     * @return the matching playlists, or an empty list if none match
+     * @throws Exception if the playlists or their songs could not be read
+     */
     @Override
     public List<Playlist> getPlaylistByName(String name) throws Exception {
         return readPlaylists(SELECT_PLAYLISTS_BY_NAME, "%" + name + "%");
     }
 
+    /**
+     * Returns the playlists that have at least one song with the given genre, with their songs.
+     *
+     * @param genre the genre to look for
+     * @return the matching playlists, or an empty list if none match
+     * @throws Exception if the playlists or their songs could not be read
+     */
     @Override
     public List<Playlist> getPlaylistsByGenre(Genre genre) throws Exception {
         return readPlaylists(SELECT_PLAYLISTS_BY_GENRE, genre.getId());
     }
 
+    /**
+     * Returns the playlists that contain the given song, with their songs.
+     *
+     * @param song the song to look for
+     * @return the matching playlists, or an empty list if none contain the song
+     * @throws Exception if the playlists or their songs could not be read
+     */
     @Override
     public List<Playlist> getPlaylistsBySong(Song song) throws Exception {
         return readPlaylists(SELECT_PLAYLISTS_BY_SONG, song.getId());
     }
 
+    /**
+     * Returns the songs in the given playlist in playlist order.
+     *
+     * @param playlist the playlist to read
+     * @return its songs, or an empty list if the playlist is empty
+     * @throws Exception if the songs could not be read
+     */
     @Override
     public List<Song> getSongsOnPlaylist(Playlist playlist) throws Exception {
         // Reuses SongDAO to read the songs instead of repeating its SQL code.
         return songDAO.getSongsOnPlaylist(playlist.getId());
     }
 
+    /**
+     * Saves changes to an existing playlist's name and description, matched by its id.
+     *
+     * @param playlist the playlist with the new name and description
+     * @throws Exception if the playlist could not be updated
+     */
     @Override
     public void updatePlaylist(Playlist playlist) throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -136,6 +191,14 @@ public class PlaylistDAO implements IPlaylistDAO {
         }
     }
 
+    /**
+     * Removes the entry at the given position from a playlist.
+     * The songs after it move up one place. The song itself is not deleted.
+     *
+     * @param playlist the playlist to remove from
+     * @param position the entry position, starting at 0
+     * @throws Exception if the entry could not be removed
+     */
     @Override
     public void removeSongFromPlaylist(Playlist playlist, int position) throws Exception {
         try (Connection c = dbConnector.getConnection()) {
@@ -159,6 +222,15 @@ public class PlaylistDAO implements IPlaylistDAO {
         }
     }
 
+    /**
+     * Moves a song from one position to another.
+     * The songs in between shift one place to fill the gap.
+     *
+     * @param playlist the playlist to change
+     * @param fromPosition the current position, starting at 0
+     * @param toPosition the new position, starting at 0
+     * @throws Exception if the entry could not be moved
+     */
     @Override
     public void moveSong(Playlist playlist, int fromPosition, int toPosition) throws Exception {
         // If the same we do not do anything.
@@ -267,6 +339,13 @@ public class PlaylistDAO implements IPlaylistDAO {
         }
     }
 
+    /**
+     * Deletes the playlist with the given id.
+     * The songs on it are kept in the library.
+     *
+     * @param id the id of the playlist to delete
+     * @throws Exception if the playlist could not be deleted
+     */
     @Override
     public void deletePlaylist(int id) throws Exception {
         try (Connection c = dbConnector.getConnection();

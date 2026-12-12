@@ -12,9 +12,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Reads and writes genres in the SQL Server database, implementing IGenreDAO.
+ */
 public class GenreDAO implements IGenreDAO {
 
-    // SQL queries against the genre table (see schema.sql)
+    /** SQL queries against the genre table (see schema.sql). */
     private static final String INSERT_GENRE = "INSERT INTO genre (name) VALUES (?)";
     private static final String SELECT_ALL_GENRES = "SELECT id, name FROM genre ORDER BY name";
     private static final String SELECT_GENRES_BY_NAME = "SELECT id, name FROM genre WHERE name LIKE ? ORDER BY name";
@@ -32,6 +35,13 @@ public class GenreDAO implements IGenreDAO {
         this.dbConnector = dbConnector;
     }
 
+    /**
+     * Saves a new genre.
+     * The storage assigns the id, so the id on {@code genre} is ignored.
+     *
+     * @param genre the genre to save
+     * @throws Exception if the genre could not be saved
+     */
     @Override
     public void insertGenre(Genre genre) throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -44,6 +54,12 @@ public class GenreDAO implements IGenreDAO {
 
     }
 
+    /**
+     * Returns every genre.
+     *
+     * @return all genres, or an empty list if there are none
+     * @throws Exception if the genres could not be read
+     */
     @Override
     public List<Genre> getGenres() throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -55,6 +71,13 @@ public class GenreDAO implements IGenreDAO {
         }
     }
 
+    /**
+     * Returns the genres whose name contains {@code query}.
+     *
+     * @param query the text to look for in genre names
+     * @return the matching genres, or an empty list if none match
+     * @throws Exception if the genres could not be read
+     */
     @Override
     public List<Genre> searchGenres(String query) throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -68,6 +91,12 @@ public class GenreDAO implements IGenreDAO {
         }
     }
 
+    /**
+     * Saves changes to an existing genre, matched by its id.
+     *
+     * @param genre the genre with the new values
+     * @throws Exception if the genre could not be updated
+     */
     @Override
     public void updateGenre(Genre genre) throws Exception {
         try (Connection c = dbConnector.getConnection();
@@ -80,6 +109,12 @@ public class GenreDAO implements IGenreDAO {
         }
     }
 
+    /**
+     * Deletes the genre with the given id.
+     *
+     * @param id the id of the genre to delete
+     * @throws Exception if the genre could not be deleted
+     */
     @Override
     public void deleteGenre(int id) throws Exception {
         try (Connection c = dbConnector.getConnection();

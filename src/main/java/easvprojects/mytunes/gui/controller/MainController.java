@@ -42,12 +42,12 @@ public class MainController extends BaseController implements Navigator {
     @FXML
     private BorderPane appLayout;
 
-    // The included views (fx:include fx:id="songList") ...
+    /** The included views (fx:include fx:id="songList") ... */
     @FXML
     private Node songList;
     @FXML
     private Node browse;
-    // ... and their controllers, injected by FXMLLoader as fx:id + "Controller"
+    /** ... and their controllers, injected by FXMLLoader as fx:id + "Controller" */
     @FXML
     private SidebarController sidebarController;
     @FXML
@@ -59,6 +59,14 @@ public class MainController extends BaseController implements Navigator {
 
     private SearchPopup searchPopup;
 
+    /**
+     * Creates the main window's controller with the models it needs.
+     *
+     * @param library   the model for library data
+     * @param playlists the model for playlist data
+     * @param search    the model for searching
+     * @param player    the model for music playback
+     */
     public MainController(LibraryModel library, PlaylistModel playlists, SearchModel search, PlayerModel player) {
         this.library = Objects.requireNonNull(library);
         this.playlists = Objects.requireNonNull(playlists);
@@ -67,11 +75,18 @@ public class MainController extends BaseController implements Navigator {
     }
 
     @Override
+    /**
+     * Returns the main window's root node.
+     */
     protected Node rootNode() {
         return root;
     }
 
     @FXML
+    /**
+     * Connects the four part controllers, sets up the search popup and shortcuts,
+     * loads the library and shows the songs page.
+     */
     private void initialize() {
         // The included controllers are created before this runs; give them a way to reach the others
         sidebarController.init(this);
@@ -89,8 +104,11 @@ public class MainController extends BaseController implements Navigator {
         showAllSongs();
     }
 
-    // ================================================================ search popup and shortcuts
+    /** search popup and shortcuts. */
 
+    /**
+     * Creates the search popup with its quick actions and adds it to the window.
+     */
     private void setUpSearchPopup() {
         List<SearchPopup.QuickAction> quickActions = List.of(
                 new SearchPopup.QuickAction("Add song", "add", "Ctrl N", this::addSong),
@@ -154,17 +172,26 @@ public class MainController extends BaseController implements Navigator {
     }
 
     @FXML
+    /**
+     * Opens the search popup (Ctrl+K / Ctrl+F).
+     */
     private void onOpenSearch() {
         searchPopup.show();
     }
 
+    /**
+     * Opens the Add song dialog (Ctrl+N).
+     */
     private void addSong() {
         songListController.addSong();
     }
 
-    // ================================================================ Navigator: switching pages
+    /** Navigator: switching pages. */
 
     @Override
+    /**
+     * Shows the library's songs.
+     */
     public void showAllSongs() {
         sidebarController.highlightSongs();
         songListController.showAllSongs();
@@ -172,6 +199,9 @@ public class MainController extends BaseController implements Navigator {
     }
 
     @Override
+    /**
+     * Shows the given playlist's songs.
+     */
     public void showPlaylist(Playlist playlist) {
         sidebarController.highlightPlaylist(playlist);
         songListController.showPlaylist(playlist);
@@ -179,6 +209,9 @@ public class MainController extends BaseController implements Navigator {
     }
 
     @Override
+    /**
+     * Shows the songs by the given artist.
+     */
     public void showArtist(Artist artist) {
         sidebarController.clearHighlight();
         songListController.showArtist(artist);
@@ -186,6 +219,9 @@ public class MainController extends BaseController implements Navigator {
     }
 
     @Override
+    /**
+     * Shows the songs on the given album.
+     */
     public void showAlbum(Album album) {
         sidebarController.clearHighlight();
         songListController.showAlbum(album);
@@ -193,6 +229,9 @@ public class MainController extends BaseController implements Navigator {
     }
 
     @Override
+    /**
+     * Shows the songs that have the given genre.
+     */
     public void showGenre(Genre genre) {
         sidebarController.clearHighlight();
         songListController.showGenre(genre);
@@ -200,6 +239,9 @@ public class MainController extends BaseController implements Navigator {
     }
 
     @Override
+    /**
+     * Shows the given catalog section (artists, albums or genres).
+     */
     public void showBrowse(BrowseKind kind) {
         sidebarController.highlightBrowse(kind);
         browseController.show(kind);
@@ -219,48 +261,72 @@ public class MainController extends BaseController implements Navigator {
     }
 
     @Override
+    /**
+     * True if the song page is on screen and shows the given item.
+     */
     public boolean isShowing(Object item) {
         return songList.isVisible() && songListController.isShowing(item);
     }
 
+    /**
+     * Shows the song page instead of the browse page.
+     */
     private void showSongPage() {
         songList.setVisible(true);
         browse.setVisible(false);
     }
 
-    // ================================================================ Navigator: actions handled by a part
+    /** Navigator: actions handled by a part. */
 
     @Override
+    /**
+     * Asks for a new playlist and opens it.
+     */
     public Playlist createPlaylist() {
         return sidebarController.createPlaylist();
     }
 
     @Override
+    /**
+     * Renames the playlist.
+     */
     public void editPlaylist(Playlist playlist) {
         sidebarController.editPlaylist(playlist);
     }
 
     @Override
+    /**
+     * Deletes the playlist.
+     */
     public void deletePlaylist(Playlist playlist) {
         sidebarController.deletePlaylist(playlist);
     }
 
     @Override
+    /**
+     * Renames an artist, album or genre.
+     */
     public void editCatalogItem(Object item) {
         browseController.editItem(item);
     }
 
     @Override
+    /**
+     * Deletes an artist, album or genre.
+     */
     public void deleteCatalogItem(Object item) {
         browseController.deleteItem(item);
     }
 
     @Override
+    /**
+     * Starts playing the song list on screen.
+     */
     public void playSongList() {
         songListController.playSelectedOrFirst();
     }
 
-    // ================================================================ Navigator: something changed
+    /** Navigator: something changed. */
 
     /**
      * Songs changed: reload the album song counts and the page on screen.
@@ -293,6 +359,9 @@ public class MainController extends BaseController implements Navigator {
         }
     }
 
+    /**
+     * Reloads the page that is on screen.
+     */
     private void refreshVisiblePage() {
         if (browse.isVisible()) {
             browseController.refresh();
